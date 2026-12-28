@@ -29,7 +29,7 @@ Per passare a un altro dispositivo: **Info → Esporta file .json**, trasferisci
 ## Da dove arrivano i colori
 
 - Famiglie e tinte sono quelle del sito Winsor & Newton. I 16 colori che il sito segna solo come «New» sono messi nella famiglia del colore più simile.
-- Luminosità e saturazione vengono dal codice del pennarello: in `B137` il 3 è la saturazione e il 7 la luminosità. Per grigi, neri, Storm Cloud e pochi colori molto pallidi la luminosità viene dalla tinta.
+- Luminosità e saturazione vengono dal codice del pennarello: in `B137` il 3 è la saturazione e il 7 la luminosità. Per grigi, neri, Storm Cloud e pochi colori molto pallidi la luminosità viene dalla tinta. I livelli sono tre: chiari (8 e 9), medi (6 e 7) e scuri (fino a 5).
 - Le tinte a schermo sono indicative: fa fede il pennarello sulla carta.
 
 ## Licenza

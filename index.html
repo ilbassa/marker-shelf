@@ -48,7 +48,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-cont
 <style>
 #cols{display:grid;gap:24px}
 @media(min-width:900px){#cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}#left{position:sticky;top:16px}}
-#map{display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr));gap:4px}
+#map{display:grid;grid-template-columns:84px repeat(3,minmax(0,1fr));gap:4px}
 #map .h,#map .r,#map .c{min-height:40px;border-radius:6px;font-size:14px;font-weight:600;line-height:1.1}
 #map .r{text-align:left;padding-left:6px}
 #map .h{padding:0 2px}
@@ -144,7 +144,7 @@ label.btn:focus-within{outline:3px solid var(--hot);outline-offset:2px}
     <p id="ioOut" role="status"></p></div>
   <div><h2 data-en="Where the colours come from">Da dove vengono i colori</h2>
     <p data-en="Families and colour values are those of the Winsor &amp; Newton website. The 16 colours the site only labels “New” are placed in the family of the most similar colour.">Famiglie e tinte sono quelle del sito Winsor &amp; Newton. I 16 colori che il sito segna solo come «New» sono messi nella famiglia del colore più simile.</p>
-    <p data-en="Lightness and saturation come from the code: in B137, 3 is the saturation and 7 the lightness. For greys, blacks and Storm Cloud, which do not follow this scheme, and for a few very pale colours, lightness comes from the official colour value.">Luminosità e saturazione vengono dal codice: in B137 il 3 è la saturazione e il 7 la luminosità. Per grigi, neri e Storm Cloud, che non seguono lo schema, e per pochi colori molto pallidi la luminosità viene dalla tinta ufficiale.</p>
+    <p data-en="Lightness and saturation come from the code: in B137, 3 is the saturation and 7 the lightness. For greys, blacks and Storm Cloud, which do not follow this scheme, and for a few very pale colours, lightness comes from the official colour value. There are three levels: light (8 and 9), medium (6 and 7) and dark (up to 5).">Luminosità e saturazione vengono dal codice: in B137 il 3 è la saturazione e il 7 la luminosità. Per grigi, neri e Storm Cloud, che non seguono lo schema, e per pochi colori molto pallidi la luminosità viene dalla tinta ufficiale. I livelli sono tre: chiari (8 e 9), medi (6 e 7) e scuri (fino a 5).</p>
     <p data-en="On-screen colours are only a guide: trust the marker on your own paper.">A schermo le tinte sono indicative: fa fede il pennarello sulla tua carta.</p></div>
   <div><h2 data-en="Licence">Licenza</h2>
     <p data-en="The code is free to use under the MIT licence. This is a hobby project, not affiliated with Winsor &amp; Newton. Winsor &amp; Newton and Promarker are trademarks of their respective owners.">Il codice è libero, con licenza MIT. È un progetto amatoriale, non affiliato a Winsor &amp; Newton. Winsor &amp; Newton e Promarker sono marchi dei rispettivi proprietari.</p></div>
@@ -208,7 +208,7 @@ function applyLang(){
   document.documentElement.lang=lang;document.title=L('I miei Promarker','My Promarkers');
   FAM=L({Y:'Gialli',O:'Arancioni',R:'Rossi',P:'Rosa',V:'Viola',B:'Blu',G:'Verdi',M:'Marroni',W:'Bianchi',I:'Grigi',K:'Neri',X:'Blender'},
     {Y:'Yellows',O:'Oranges',R:'Reds',P:'Pinks',V:'Purples',B:'Blues',G:'Greens',M:'Browns',W:'Whites',I:'Greys',K:'Blacks',X:'Blender'});
-  LIG=L(['Molto chiari','Chiari','Medi','Scuri'],['Very light','Light','Medium','Dark']);SAT=L(['Spenti','Medi','Vivi'],['Muted','Medium','Vivid']);
+  LIG=L(['Chiari','Medi','Scuri'],['Light','Medium','Dark']);SAT=L(['Spenti','Medi','Vivi'],['Muted','Medium','Vivid']);
   document.querySelectorAll('[data-en]').forEach(e=>{e.dataset.it??=e.innerHTML;e.innerHTML=L(e.dataset.it,e.dataset.en)});
   for(const [k,a] of [['Label','aria-label'],['Ph','placeholder']])document.querySelectorAll(`[data-en-${k.toLowerCase()}]`).forEach(e=>{e.dataset['it'+k]??=e.getAttribute(a);e.setAttribute(a,L(e.dataset['it'+k],e.dataset['en'+k]))});
   $('lang').textContent=L('English','Italiano');$('lang').lang=L('en','it');
@@ -242,7 +242,7 @@ for(const f in RAW)for(const x of RAW[f].split(';')){
   if(g){l=GL[c];s=0}
   else if(f==='K'){l=1;s=0}else if(f==='X'){l=null;s=0}else if(c==='BG05'){l=5;s=1}
   else{s=+c[2];l=UP[c]||+c[3]}
-  const m={n,c,h:'#'+h.padStart(6,'0'),f,l,s,lb:l==null?-1:l>8?0:l>7?1:l>5?2:3,sb:s<3?0:s<5?1:2,i:C.length};
+  const m={n,c,h:'#'+h.padStart(6,'0'),f,l,s,lb:l==null?-1:l>7?0:l>5?1:2,sb:s<3?0:s<5?1:2,i:C.length};
   C.push(m);BY[c]=m;
 }
 const ALIAS={Y365:'Y635',B264:'B624'}, NAMES={};
@@ -256,7 +256,8 @@ $('kw').innerHTML=`<b class="hb">${HEART}</b>`;
 let data={},ready=false,view='all',touched=false,fam=new Set,lig=new Set,sat='',low=false,gap=false,rec=false,cur=null,store=null;
 const own=c=>!!data[c]?.own, wish=c=>!!data[c]?.wish&&!own(c), famOf=m=>FAM[data[m.c]?.fam]?data[m.c].fam:m.f;
 // il livello scelto a mano vince sul catalogo; h è la tinta misurata sul proprio foglio, mostrata nella scheda
-const lb=m=>LIG[data[m.c]?.lev]?data[m.c].lev:m.lb, lum=m=>lb(m)===m.lb?m.l:[9,8,6.5,4][lb(m)];
+// lev salvato: 0 molto chiaro, 1 chiaro, 2 medio, 3 scuro. I primi due ora sono una colonna sola; i valori restano gli stessi per non rompere dati ed esportazioni
+const lb=m=>[0,0,1,2][data[m.c]?.lev]??m.lb, lum=m=>lb(m)===m.lb?m.l:[8.5,6.5,4][lb(m)];
 const hex=m=>m.h, mio=m=>/^#[0-9a-f]{6}$/.test(data[m.c]?.h)?data[m.c].h:'';
 const ink=h=>{const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return v[0]*.3+v[1]*.59+v[2]*.11>130?'#141414':'#fff'};
 
@@ -342,14 +343,14 @@ function draw(){
   const P=pool();
   const bare=!n&&!nw;let holes=0,filled=0;
   const cell=(f,l)=>{
-    const ms=C.filter(m=>famOf(m)===f&&(l<0||lb(m)===l)&&(l<0||inSat(m))).sort(byL),span=l<0?'style="grid-column:span 4"':'';
+    const ms=C.filter(m=>famOf(m)===f&&(l<0||lb(m)===l)&&(l<0||inSat(m))).sort(byL),span=l<0?'style="grid-column:span 3"':'';
     if(!ms.length)return `<span class="none" ${span}></span>`;
     const o=ms.filter(m=>own(m.c)),w=ms.filter(m=>wish(m.c)),hole=!o.length&&l>=0;
     if(hole){holes++;if(w.length)filled++}
     const dim=(fam.size&&!fam.has(f))||(lig.size&&l>=0&&!lig.has(l))||(lig.size&&l<0);
     return `<div class="c${dim?' off':''}${bare||o.length||w.length?'':' hole'}" ${span}><button class="go" data-k="c${f}${l}" data-f="${f}" data-l="${l}" aria-label="${FAM[f]}${l<0?'':', '+LIG[l]}: ${L(`${o.length} in possesso, ${w.length} in wishlist`,`${o.length} owned, ${w.length} on wishlist`)}${hole?w.length?L(', buco coperto dalla wishlist',', gap filled by wishlist'):L(', buco',', gap'):''}"></button>${(bare?ms:ms.filter(m=>own(m.c)||wish(m.c))).map(m=>!bare&&wish(m.c)?`<button class="wq" data-w="${m.c}" data-k="w${m.c}" style="background:${hex(m)}" title="${m.n}" aria-label="${L(`Togli ${m.n} dalla wishlist`,`Remove ${m.n} from wishlist`)}"><b class="hb">${HEART}</b></button>`:`<i style="background:${hex(m)}"></i>`).join('')}</div>`};
   $('map').innerHTML='<span></span>'+LIG.map((t,l)=>`<button class="h${lig.has(l)?' on':''}" data-k="h${l}" data-l="${l}" aria-pressed="${lig.has(l)}">${t}</button>`).join('')
-    +Object.keys(FAM).map(f=>`<button class="r${fam.has(f)?' on':''}" data-k="r${f}" data-f="${f}" aria-pressed="${fam.has(f)}">${FAM[f]}</button>`+(f==='X'?cell(f,-1):[0,1,2,3].map(l=>cell(f,l)).join(''))).join('');
+    +Object.keys(FAM).map(f=>`<button class="r${fam.has(f)?' on':''}" data-k="r${f}" data-f="${f}" aria-pressed="${fam.has(f)}">${FAM[f]}</button>`+(f==='X'?cell(f,-1):[0,1,2].map(l=>cell(f,l)).join(''))).join('');
   const inS=sat===''?'':L(' tra i ',' among ')+SAT[sat].toLowerCase()+L('',' colours');
   $('gaps').textContent=bare?'':holes?L(`${holes} ${holes===1?'buco':'buchi'}${inS}. `,`${holes} ${holes===1?'gap':'gaps'}${inS}. `)+(nw?filled?L(`La wishlist ne copre ${filled}, ne restano ${holes-filled}.`,`Your wishlist fills ${filled}, leaving ${holes-filled}.`):L('La wishlist non ne copre nessuno.','Your wishlist fills none of them.'):L('La wishlist è vuota.','Your wishlist is empty.')):L(`Nessun buco${inS}.`,`No gaps${inS}.`);
   const R=P.filter(hit),g=$('group').value;
@@ -436,7 +437,7 @@ const note=()=>{if(cur&&($('dNote').value.trim())!==(data[cur]?.note||''))save(c
 $('dN').onclick=e=>{const c=e.target.dataset.c;if(c){note();openDet(c)}};
 $('dLow').onchange=()=>save(cur,{low:$('dLow').checked});
 $('dFam').onchange=()=>{save(cur,{fam:$('dFam').value});near()};
-$('dLev').onchange=()=>{save(cur,{lev:+$('dLev').value});near()};
+$('dLev').onchange=()=>{save(cur,{lev:+$('dLev').value+1});near()};
 $('dNote').onchange=note;
 $('det').addEventListener('close',note);
 $('dDel').onclick=()=>{note();if(wish(cur))unwish(cur);else save(cur,{own:false,low:false});$('det').close()};
@@ -517,9 +518,9 @@ $('iMer').onclick=()=>doImport(false);$('iRep').onclick=()=>doImport(true);
 
 /* stato conservato tra una versione e l'altra della pagina */
 const hot=self.claude?.hot;
-hot?.snapshot?.(()=>({view,touched,fam:[...fam],lig:[...lig],sat,low,gap,rec,q:$('q').value,g:$('group').value,p:$('pasteText').value,po:$('paste').open}));
+hot?.snapshot?.(()=>({view,touched,fam:[...fam],lig:[...lig],bands:3,sat,low,gap,rec,q:$('q').value,g:$('group').value,p:$('pasteText').value,po:$('paste').open}));
 const start=d=>{
-  if(d&&d.fam){view=d.view;touched=d.touched;fam=new Set(d.fam);lig=new Set(d.lig);sat=d.sat;low=d.low;gap=!!d.gap;rec=!!d.rec;$('q').value=d.q;$('group').value=d.g;$('pasteText').value=d.p;if(d.po)$('paste').showModal()}
+  if(d&&d.fam){view=d.view;touched=d.touched;fam=new Set(d.fam);lig=new Set(d.bands===3?d.lig:[]);sat=d.sat;low=d.low;gap=!!d.gap;rec=!!d.rec;$('q').value=d.q;$('group').value=d.g;$('pasteText').value=d.p;if(d.po)$('paste').showModal()}
   draw();boot();
 };
 hot?.ready?hot.ready(start):start(hot?.data);

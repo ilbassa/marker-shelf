@@ -29,7 +29,7 @@ To move to another device: **Info → Export .json file**, transfer the file, th
 ## Where the colours come from
 
 - Families and colour values are those of the Winsor & Newton website. The 16 colours the site only labels "New" are placed in the family of the most similar colour.
-- Lightness and saturation come from the marker code: in `B137`, 3 is the saturation and 7 the lightness. For greys, blacks, Storm Cloud and a few very pale colours, lightness is derived from the colour value.
+- Lightness and saturation come from the marker code: in `B137`, 3 is the saturation and 7 the lightness. For greys, blacks, Storm Cloud and a few very pale colours, lightness is derived from the colour value. There are three levels: light (8 and 9), medium (6 and 7) and dark (up to 5).
 - On-screen colours are only a guide: trust the marker on your paper.
 
 ## License
