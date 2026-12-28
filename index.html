@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<!-- Licenza MIT, vedi LICENSE -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>I miei Promarker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f3f3f3);--dim:light-dark(#5c5c5c,#adadad);--line:light-dark(#d9d9d9,#3a3a3a);--soft:light-dark(#f1f1f1,#222);--hot:light-dark(#c4144c,#ff7a9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:18px 16px 64px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;font-weight:800;margin:0;letter-spacing:-.02em}
+h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);font-weight:600}
+.btn.full{background:var(--ink);color:var(--bg)}
+.dim{color:var(--dim);font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header>div:first-child{flex:1 1 200px}
+#lang{min-height:44px;padding:0 10px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.seg{display:flex;background:var(--soft);border-radius:24px;padding:3px}
+.seg button{flex:1 0 auto;min-height:44px;padding:0 13px;border-radius:21px;font-weight:600;white-space:nowrap}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#tip{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:14px}
+#tip p{flex:1 1 220px}
+</style>
+<header>
+  <div><h1 data-en="My Promarkers">I miei Promarker</h1><p id="status" class="dim" role="status"></p></div>
+  <button id="lang"></button>
+  <div class="seg" id="tabs" role="group" aria-label="Vista" data-en-label="View">
+    <button data-v="mine" aria-pressed="false" data-en="Mine">I miei</button><button data-v="wish" aria-pressed="false">Wishlist</button><button data-v="all" aria-pressed="true" data-en="Catalogue">Catalogo</button><button data-v="info" aria-pressed="false">Info</button>
+  </div>
+</header>
+<div id="tip"><p id="tipText"></p><button class="btn" id="openPaste" data-en="Paste list">Incolla elenco</button></div>
+
+<style>
+#cols{display:grid;gap:24px}
+@media(min-width:900px){#cols{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}#left{position:sticky;top:16px}}
+#map{display:grid;grid-template-columns:84px repeat(4,minmax(0,1fr));gap:4px}
+#map .h,#map .r,#map .c{min-height:40px;border-radius:6px;font-size:14px;font-weight:600;line-height:1.1}
+#map .r{text-align:left;padding-left:6px}
+#map .h{padding:0 2px}
+#map .on{background:var(--ink);color:var(--bg)}
+#map .c{display:flex;overflow:hidden;background:var(--soft);position:relative}
+#map .c.hole{background:none;border:1.5px dashed var(--dim)}
+#map .c>.go{position:absolute;inset:0;width:100%;border-radius:6px}#map .c>i{pointer-events:none;position:relative}#map .c>.wq{flex:1;display:grid;place-items:center;position:relative;border-radius:0}
+.hb{display:grid;place-items:center;width:min(20px,94%);aspect-ratio:1;border-radius:50%;background:#fff;color:#c4144c;box-shadow:0 0 0 1px #0002}.hb svg{width:64%;height:64%}
+#map .none{border-radius:6px}
+#key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
+#key span{display:flex;align-items:center;gap:6px}
+#key i{width:26px;height:20px;border-radius:4px;background:#5a8fd0;display:grid;place-items:center}
+#key .hb{width:16px}
+#key .kh{background:none;border:1.5px dashed var(--dim)}
+#gaps{font-weight:600;margin-top:10px}
+#map .c i{flex:1;align-self:stretch}
+#map .off{opacity:.22}
+#sat{margin-top:12px}
+#sat p{margin-bottom:6px}
+</style>
+<div id="cols">
+<section id="left" aria-label="Mappa dei colori" data-en-label="Colour map">
+  <div id="map"></div>
+  <p id="gaps"></p>
+  <div id="key" class="dim"><span><i></i><span data-en="Owned">Ce l'hai</span></span><span><i id="kw"></i>Wishlist</span><span><i class="kh"></i><span data-en="Gap">Buco</span></span></div>
+  <div id="sat"><p class="dim" data-en="Saturation">Saturazione</p>
+    <div class="seg" id="satSeg" role="group" aria-label="Saturazione" data-en-label="Saturation">
+      <button data-s="" aria-pressed="true" data-en="All">Tutte</button><button data-s="0" aria-pressed="false" data-en="Muted">Spenti</button><button data-s="1" aria-pressed="false" data-en="Medium">Medi</button><button data-s="2" aria-pressed="false" data-en="Vivid">Vivi</button>
+    </div></div>
+</section>
+
+<style>
+#right{scroll-margin-top:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px}
+.bar input,.bar select,dialog select,dialog input[type=text],textarea{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+.bar input{flex:1 1 150px}.bar select{flex:1 1 150px}
+#sum{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;min-height:44px;margin-top:8px}
+#sum b{font-weight:800}
+#sum button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#list h2{font-size:18px;font-weight:800;margin:14px 0 8px}
+#list h2 span{font-weight:400;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 8px;align-items:start}
+.t{text-align:left;display:block;font-size:14px;line-height:1.2}
+.t .s{display:flex;justify-content:space-between;align-items:flex-end;height:72px;border-radius:8px;padding:7px 8px;font-weight:600;margin-bottom:5px;box-shadow:inset 0 0 0 1px light-dark(#0002,#fff3)}
+.t small{display:block;font-size:13px}div.t{position:relative}.t .s{height:84px}div.t .s{align-items:flex-start}
+.ic{position:absolute;top:38px;width:50%;height:46px;display:grid;place-items:center;border-radius:8px}
+.ic.h{left:0}.ic.d{right:0}
+.ic span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%}
+.ic svg{width:20px;height:20px}
+.ic[aria-pressed=true] span{background:#fff;box-shadow:0 0 0 1px #0003}
+.ic.h[aria-pressed=true]{color:#c4144c!important}.ic.d[aria-pressed=true]{color:#0b6b3a!important}
+.t .s .hb{width:28px;align-self:flex-start}
+#toast button{margin-left:14px;min-height:44px;margin-block:-10px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.was{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-height:44px;text-align:left;font-size:13px;line-height:1.15;color:var(--hot);font-weight:600}.was svg{flex:none;width:16px;height:16px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:5}
+.t em{display:block;font-style:normal;color:var(--hot);font-weight:600;font-size:13px}
+#empty{padding:28px 0}
+
+</style>
+<section id="right" aria-label="Colori" data-en-label="Colours">
+  <div class="bar">
+    <input id="q" type="search" placeholder="Cerca nome o codice" data-en-ph="Search name or code" aria-label="Cerca nome o codice" data-en-label="Search name or code">
+    <select id="group" aria-label="Raggruppa" data-en-label="Group by"><option value="f" data-en="By family">Per famiglia</option><option value="l" data-en="By lightness">Per luminosità</option><option value="s" data-en="By saturation">Per saturazione</option></select>
+  </div>
+  <div id="sum"></div>
+  <div id="list"></div>
+</section>
+</div>
+<style>
+#info{display:grid;gap:28px;max-width:70ch}
+#info h2{font-size:22px;font-weight:800;line-height:1.15;margin-bottom:8px}
+#info p+p{margin-top:8px}
+#info ul{margin:0;padding-left:20px;display:grid;gap:6px}
+#info .acts{justify-content:flex-start;margin-top:12px}
+label.btn{display:inline-flex;align-items:center;cursor:pointer}
+label.btn:focus-within{outline:3px solid var(--hot);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#ioOut{margin-top:8px;font-weight:600}
+</style>
+<section id="info" hidden>
+  <div><h2 data-en="What it is for">A cosa serve</h2>
+    <p data-en="Keeping track of the Promarkers you own, choosing them by colour family, lightness and saturation, and seeing which purchases would fill a gap in your collection.">A tenere traccia dei Promarker che hai, sceglierli per famiglia di colore, luminosità e saturazione, e capire quali acquisti riempiono un buco nella raccolta.</p></div>
+  <div><h2 data-en="How to use it">Come si usa</h2><ul>
+    <li data-en="<b>Catalogue:</b> on a colour, tap the euro sign if you own it or the heart if you want it. Tap again to undo."><b>Catalogo:</b> sul colore, tocca l'euro se ce l'hai o il cuore se lo vuoi. Tocca di nuovo per togliere.</li>
+    <li data-en="<b>Map:</b> solid colours are yours, hearts are on your wishlist, dashed cells are gaps. Where there is nothing, the catalogue has no colours."><b>Mappa:</b> il colore pieno è tuo, il cuore è in wishlist, la casella tratteggiata è un buco. Dove non c'è nulla, il catalogo non ha colori.</li>
+    <li data-en="<b>Filters:</b> tap a family, a lightness level or a cell. Saturation also affects which cells count as gaps."><b>Filtri:</b> tocca una famiglia, un livello o una casella. La saturazione vale anche per il calcolo dei buchi.</li>
+    <li data-en="<b>Before you buy:</b> tap the hearts on the map to trim your wishlist. The catalogue keeps a “Recently on wishlist” note, which you can remove with the ✕."><b>Prima dell'acquisto:</b> tocca i cuori nella mappa per sfoltire la wishlist. Nel catalogo resta la nota «Di recente in wishlist», che togli con la ✕.</li>
+    <li data-en="<b>Colour card:</b> in “Mine” or “Wishlist”, tap a colour to add a note, mark it as running low, or change its family and lightness."><b>Scheda:</b> in «I miei» o in «Wishlist» tocca un colore per aggiungere una nota, segnare che sta finendo o cambiare famiglia e luminosità.</li></ul></div>
+  <div><h2 data-en="Your data">I tuoi dati</h2>
+    <p id="ioWhere"></p>
+    <p data-en="The .json file contains everything: colours, wishlist and notes. Use it as a backup or to move to another device.">Il file .json contiene tutto: colori, wishlist e note. Usalo come copia di sicurezza o per passare a un altro dispositivo.</p>
+    <div class="acts"><button class="btn full" id="exp" data-en="Export .json file">Esporta file .json</button><label class="btn"><span data-en="Import .json file">Importa file .json</span><input class="vh" type="file" id="impFile" accept=".json,application/json"></label></div>
+    <p id="ioOut" role="status"></p></div>
+  <div><h2 data-en="Where the colours come from">Da dove vengono i colori</h2>
+    <p data-en="Families and colour values are those of the Winsor &amp; Newton website. The 16 colours the site only labels “New” are placed in the family of the most similar colour.">Famiglie e tinte sono quelle del sito Winsor &amp; Newton. I 16 colori che il sito segna solo come «New» sono messi nella famiglia del colore più simile.</p>
+    <p data-en="Lightness and saturation come from the code: in B137, 3 is the saturation and 7 the lightness. For greys, blacks and Storm Cloud, which do not follow this scheme, and for a few very pale colours, lightness comes from the official colour value.">Luminosità e saturazione vengono dal codice: in B137 il 3 è la saturazione e il 7 la luminosità. Per grigi, neri e Storm Cloud, che non seguono lo schema, e per pochi colori molto pallidi la luminosità viene dalla tinta ufficiale.</p>
+    <p data-en="On-screen colours are only a guide: trust the marker on your own paper.">A schermo le tinte sono indicative: fa fede il pennarello sulla tua carta.</p></div>
+  <div><h2 data-en="Licence">Licenza</h2>
+    <p data-en="The code is free to use under the MIT licence. This is a hobby project, not affiliated with Winsor &amp; Newton. Winsor &amp; Newton and Promarker are trademarks of their respective owners.">Il codice è libero, con licenza MIT. È un progetto amatoriale, non affiliato a Winsor &amp; Newton. Winsor &amp; Newton e Promarker sono marchi dei rispettivi proprietari.</p></div>
+</section>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(480px,calc(100vw - 24px));max-height:90dvh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#000a}
+.in{padding:18px;display:grid;gap:14px}
+.in h2{font-size:24px;font-weight:800;line-height:1.1}
+.in label{display:grid;gap:5px;font-weight:600}
+.in label.ck{display:flex;align-items:center;gap:10px;min-height:44px}
+.ck input{width:22px;height:22px;accent-color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+textarea{width:100%;min-height:150px;padding:10px 12px;resize:vertical}
+#dS small{font-size:14px;font-weight:600;padding:10px 12px;border-radius:8px;box-shadow:0 0 0 2px #fff}
+#dS{height:120px;display:flex;justify-content:space-between;align-items:flex-end;padding:12px 18px;font-weight:800;font-size:22px}
+#dN{display:flex;gap:4px;overflow-x:auto}
+#dN button{flex:1 0 52px;height:52px;border-radius:6px;font-size:13px;font-weight:600}
+#dN [aria-current=true]{outline:3px solid var(--ink);outline-offset:-3px}
+</style>
+<dialog id="paste" aria-labelledby="pT"><div class="in">
+  <h2 id="pT" data-en="Paste your list">Incolla il tuo elenco</h2>
+  <p data-en="Codes or names, separated by commas or line breaks. Colours already marked stay as they are.">Codici o nomi inglesi, separati da virgole o a capo. Quelli già segnati restano come sono.</p>
+  <textarea id="pasteText" aria-label="Elenco dei colori" data-en-label="List of colours" placeholder="B137, G847&#10;Ice Grey 4&#10;Lush Green"></textarea>
+  <p id="pasteOut" role="status"></p>
+  <div class="acts"><button class="btn" data-close data-en="Close">Chiudi</button><button class="btn" id="addWish" data-en="Add to wishlist">Alla wishlist</button><button class="btn full" id="addPaste" data-en="Add to mine">Ai miei</button></div>
+</div></dialog>
+
+<dialog id="imp" aria-labelledby="iT"><div class="in">
+  <h2 id="iT" data-en="Import file">Importa il file</h2>
+  <p id="iSum"></p>
+  <p id="iHow" data-en="“Merge” adds the file to what is already here; for colours in both, the file wins. “Replace” deletes your current data first.">«Unisci» aggiunge il file a quello che c'è già; per i colori presenti in entrambi vale il file. «Sostituisci» cancella prima i dati attuali.</p>
+  <p id="iOut" role="status"></p>
+  <div class="acts"><button class="btn" data-close data-en="Cancel">Annulla</button><button class="btn" id="iRep" data-en="Replace">Sostituisci</button><button class="btn full" id="iMer"></button></div>
+</div></dialog>
+
+<dialog id="det" aria-labelledby="dT"><div id="dS"></div><div class="in">
+  <div><h2 id="dT"></h2><p id="dI" class="dim"></p></div>
+  <div><p class="dim" data-en="Yours in the same family, lightest first">I tuoi della stessa famiglia, dal più chiaro</p><div id="dN"></div></div>
+  <label class="ck" id="dLowL"><input type="checkbox" id="dLow"><span data-en="Running low, buy again">Sta finendo, da ricomprare</span></label>
+  <label><span data-en="Family">Famiglia</span><select id="dFam"></select></label>
+  <label id="dLevL"><span data-en="Lightness">Luminosità</span><select id="dLev"></select></label>
+  <label><span data-en="Note">Nota</span><input type="text" id="dNote" maxlength="300" autocomplete="off"></label>
+  <p id="dGap"></p>
+  <div class="acts"><button class="btn" id="dDel"></button><button class="btn" id="dBuy" data-en="I bought it">L'ho comprato</button><button class="btn full" data-close data-en="Done">Fatto</button></div>
+</div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// lingua: L(italiano, inglese) nel codice, data-en / data-en-label / data-en-ph nell'HTML
+const LKEY='promarker-lang';
+let lang=/^it/i.test(navigator.language)?'it':'en';
+try{const x=localStorage.getItem(LKEY);if(x==='it'||x==='en')lang=x}catch{}
+const L=(it,en)=>lang==='it'?it:en;
+let FAM,LIG,SAT;
+function applyLang(){
+  document.documentElement.lang=lang;document.title=L('I miei Promarker','My Promarkers');
+  FAM=L({Y:'Gialli',O:'Arancioni',R:'Rossi',P:'Rosa',V:'Viola',B:'Blu',G:'Verdi',M:'Marroni',W:'Bianchi',I:'Grigi',K:'Neri',X:'Blender'},
+    {Y:'Yellows',O:'Oranges',R:'Reds',P:'Pinks',V:'Purples',B:'Blues',G:'Greens',M:'Browns',W:'Whites',I:'Greys',K:'Blacks',X:'Blender'});
+  LIG=L(['Molto chiari','Chiari','Medi','Scuri'],['Very light','Light','Medium','Dark']);SAT=L(['Spenti','Medi','Vivi'],['Muted','Medium','Vivid']);
+  document.querySelectorAll('[data-en]').forEach(e=>{e.dataset.it??=e.innerHTML;e.innerHTML=L(e.dataset.it,e.dataset.en)});
+  for(const [k,a] of [['Label','aria-label'],['Ph','placeholder']])document.querySelectorAll(`[data-en-${k.toLowerCase()}]`).forEach(e=>{e.dataset['it'+k]??=e.getAttribute(a);e.setAttribute(a,L(e.dataset['it'+k],e.dataset['en'+k]))});
+  $('lang').textContent=L('English','Italiano');$('lang').lang=L('en','it');
+  $('dFam').innerHTML=Object.keys(FAM).map(f=>`<option value="${f}">${FAM[f]}</option>`).join('');
+  $('dLev').innerHTML=LIG.map((t,l)=>`<option value="${l}">${t}</option>`).join('');
+  $('ioOut').textContent='';$('toast').hidden=true;
+}
+applyLang();
+// famiglia: Nome|codice|tinta indicativa
+const RAW={
+Y:`Primrose|Y919|f7f9d4;Soft Lime|Y828|faf5b5;Buttercup|Y417|fefbc8;Lemon|Y747|fff452;Yellow|Y657|fbf00b;Canary|Y367|ffd800;Tulip Yellow|Y337|faee64;Sunflower|Y156|ffc921;Mustard|O948|f6bf6f;Pastel Yellow|O949|f9d18b;Gold|O555|fbac35;Ivory|Y418|fef7e5`,
+O:`Vanilla|O929|fddbab;Bisque|Y428|f9cfa9;Saffron|O739|fed09e;Apricot|O538|faaf6b;Honeycomb|O547|f99f3e;Amber|O567|f5942b;Pumpkin|O467|f6851f;Mandarin|O277|f36523;Bright Orange|O177|f1562a;Orange|R866|f26643;Mango|O248|f58861;Peach|O148|f78c68;Ginger|O136|ed9858;Soft Peach|O138|f7bdaf;Burnt Orange|R946|c8503f;Spice|O346|dc6c2c;Blush|O729|fbdec0;Oatmeal|O628|f7c193;Almond|O819|f8e8d8`,
+R:`Lipstick Red|R576|ef4957;Ruby|R455|d12d4f;Red|R666|e42d49;Poppy|R565|d32a49;Berry Red|R665|d02c45;Crimson|R445|bc2c47;Cardinal Red|R244|b8094e;Firebrick|R735|a22631;Burgundy|R424|951c47;Carmine|R156|eb3c7d;Blossom|M428|f6cbdf;Maroon|M544|961059`,
+P:`Lemon Chiffon|O129|f3d0b4;Wheat|Y229|eabeb1;Sunkissed Pink|O228|fbbea9;Coral|R937|dc9382;Pink Camellia|O629|f7c1b7;Misty Rose|R729|ffb3ab;Muted Pink|O829|e7b9a9;Antique Pink|R346|de6e86;Hot Pink|R365|d81f6d;Magenta|M865|e50670;Cerise|M647|f272ad;Salmon Pink|R547|f69994;Cocktail Pink|R438|f7adae;Dusky Rose|R327|cc86a0;Pastel Pink|R738|fac1b8;Baby Pink|R228|fabeca;Pale Pink|R519|fad2db;Pale Blossom|M419|fce0ec;Pink Carnation|M328|f3b7d3;Rose Pink|M727|f099bb;Fuchsia Pink|M137|d893bf;Dusky Pink|O518|fad4bd;Satin|Y129|f8dcce;Putty|O618|f4d0c0;Pale Cream|Y219|e8ceb5;Linen|Y119|eacdd1;Antique White|O919|ecc2b2`,
+V:`Mulberry|V865|b52f92;Orchid|V528|ccacd3;Lavender|V518|d6c6e0;Lilac|V327|b1a1c8;Plum|V735|7e2577;Amethyst|V626|b07db6;Purple|V546|a155a0;Aubergine|V524|491b4c;Violet|V245|6163ae;Slate|V715|624969`,
+B:`Bluebell|V127|9aa0d2;Prussian|V464|513e98;Cornflower|B617|9bb1d6;Blue Pearl|B528|bac9e8;Indigo Blue|V234|042a59;Royal Blue|V264|174b96;Cobalt Blue|B637|7697cd;Azure|B346|0586c8;True Blue|B555|0070b8;French Navy|B445|006ea9;Midnight Blue|B624|51607f;Sky Blue|B137|55beed;Cyan|C847|00adef;Aegean|B146|008db8;Cool Aqua|C429|cbecf5;Duck Egg|C528|79c7d3;Arctic Blue|B138|9dd7ed;China Blue|B736|6786bf;Powder Blue|B119|c7dbf3;Cadet Blue|B336|89b8e2;Denim Blue|C917|83b7cc;Cloud Blue|B318|a0cdee;Pebble Blue|C217|d1e1d6;Pastel Blue|C719|d7e7f4;Petrol Blue|C824|17687b;Marine|C446|298d8d;Turquoise|C247|1babb3`,
+G:`Grey Green|G917|8ca1a2;Tea Green|G619|d6dfda;Pastel Green|G829|c0e5dd;Verdigris / Verdoso|C426|6facbf;Green|G847|00a885;Holly|G724|005c51;Pine|G635|39764a;Lush Green|G756|00834a;Emerald|G657|24af78;Soft Green|G817|89c8bd;Mint Green|G637|63c19c;Grass|G457|6cc06a;Forest Green|G356|549635;Bright Green|G267|7cc343;Leaf Green|G258|9acc5b;Apple|G338|9bcf7c;Meadow Green|G339|cbe5be;Lime Zest|G159|e5ea8e;Lime Green|G178|cddc39;Pear Green|Y635|bcc22c;Moss|Y334|b6aa00;Herb Green|Y524|9c9719;Olive Green|Y724|928e4e;Pesto|Y923|898b59;Marsh Green|G136|aab161`,
+M:`Khaki|Y616|c5c2a3;Light Pecan|O237|c09c82;Pastel Beige|Y717|e9e6c5;Caramel|O727|c39e72;Praline|O837|d4af82;Sandstone|O928|dcc196;Cinnamon|O427|d2a178;Tan|O528|e5b19b;Umber|O615|736149;Burnt Mahogany|O224|803933;Burnt Sienna|O324|7a4621;Chocolate|O234|7b4932;Deep Mocha|O423|7b4d35;Raw Sienna|O646|ce842f;Hazelnut|O534|9e6a38;Coffee|O523|9e652e;Saddle Brown|O345|bd6c3d;Terracotta|O335|b05327;Cedar Brown|O235|9d432b;Cocoa|O535|a97746;Henna|O225|763414;Walnut|O124|6f321d;Chestnut|R934|994430;Burnt Umber|R646|a7553f;Shale|R215|866367`,
+W:`Champagne|Y217|f0e2c5`,
+I:`Storm Cloud|BG05|5f677e;Warm Grey 00|WG00|f6f7f1;Warm Grey 0|WG0|eaebe5;Warm Grey 1|WG1|e0d5cf;Warm Grey 2|WG2|bdaca4;Warm Grey 3|WG3|ab9a92;Warm Grey 4|WG4|94837c;Warm Grey 5|WG5|7c6c53;Warm Grey 6|WG6|6f5f46;Warm Grey 7|WG7|4f4232;Cool Grey 00|CG00|f7f7f7;Cool Grey 0|CG0|f4f4f4;Cool Grey 1|CG1|e1dfd3;Cool Grey 2|CG2|d7d8d3;Cool Grey 3|CG3|cecdcb;Cool Grey 4|CG4|77787c;Cool Grey 5|CG5|5e5d5b;Cool Grey 6|CG6|646e6d;Cool Grey 7|CG7|404946;Ice Grey 00|IG00|f9f9f9;Ice Grey 0|IG0|f4f2f3;Ice Grey 1|IG1|dfdfdf;Ice Grey 2|IG2|d5d5d5;Ice Grey 3|IG3|b3b4b8;Ice Grey 4|IG4|959691;Ice Grey 5|IG5|676975;Ice Grey 6|IG6|6d6f6a;Ice Grey 7|IG7|565752`,
+K:`Black|XB|2f2c33;Blue Black|XBB|00021b`,
+X:`Blender|BL|f6f6f6`};
+// grigi: il codice non dà la luminosità, si usa quella della tinta ufficiale
+const GL={WG00:9,WG0:9,WG1:8,WG2:7,WG3:6,WG4:6,WG5:5,WG6:4,WG7:4,CG00:9,CG0:9,CG1:8,CG2:8,CG3:8,CG4:5,CG5:4,CG6:5,CG7:4,IG00:9,IG0:9,IG1:8,IG2:8,IG3:7,IG4:6,IG5:4,IG6:5,IG7:4};
+// tinte ufficiali molto pallide che il codice darebbe più scure
+const UP={Y417:9,Y217:8,C217:8,Y717:8,Y418:9};
+const C=[],BY={};
+for(const f in RAW)for(const x of RAW[f].split(';')){
+  const [n,c,h]=x.split('|');let l,s;
+  const g=/^[WCI]G(00|\d)$/.exec(c);
+  if(g){l=GL[c];s=0}
+  else if(f==='K'){l=1;s=0}else if(f==='X'){l=null;s=0}else if(c==='BG05'){l=5;s=1}
+  else{s=+c[2];l=UP[c]||+c[3]}
+  const m={n,c,h:'#'+h.padStart(6,'0'),f,l,s,lb:l==null?-1:l>8?0:l>7?1:l>5?2:3,sb:s<3?0:s<5?1:2,i:C.length};
+  C.push(m);BY[c]=m;
+}
+const ALIAS={Y365:'Y635',B264:'B624'}, NAMES={};
+const norm=s=>s.toLowerCase().replace(/gray/g,'grey').replace(/promarker|winsor|newton/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+C.forEach(m=>NAMES[norm(m.n)]=m);
+NAMES['light pink']=BY.R228;NAMES.verdigris=NAMES.verdoso=BY.C426;
+['i','ii','iii','iv','v','vi','vii'].forEach((r,i)=>['Warm','Cool','Ice'].forEach(w=>NAMES[w.toLowerCase()+' grey '+r]=BY[w[0]+'G'+(i+1)]));
+
+const HEART='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.500 3 12.300A5.800 5.800 0 0 1 12 5a5.800 5.800 0 0 1 9 7.300z"/></svg>',HEARTO=HEART.replace('fill="currentColor"','fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"'),EURO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M18.500 6.200A7.500 7.500 0 1 0 18.500 17.800M3.500 10.300h10M3.500 13.900h9"/></svg>';
+$('kw').innerHTML=`<b class="hb">${HEART}</b>`;
+let data={},ready=false,view='all',touched=false,fam=new Set,lig=new Set,sat='',low=false,gap=false,rec=false,cur=null,store=null;
+const own=c=>!!data[c]?.own, wish=c=>!!data[c]?.wish&&!own(c), famOf=m=>FAM[data[m.c]?.fam]?data[m.c].fam:m.f;
+// il livello scelto a mano vince sul catalogo; h è la tinta misurata sul proprio foglio, mostrata nella scheda
+const lb=m=>LIG[data[m.c]?.lev]?data[m.c].lev:m.lb, lum=m=>lb(m)===m.lb?m.l:[9,8,6.5,4][lb(m)];
+const hex=m=>m.h, mio=m=>/^#[0-9a-f]{6}$/.test(data[m.c]?.h)?data[m.c].h:'';
+const ink=h=>{const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return v[0]*.3+v[1]*.59+v[2]*.11>130?'#141414':'#fff'};
+
+/* ---------- archivio: db dell'artifact, altrimenti localStorage ---------- */
+const KEY='promarker-v1';
+function useLocal(){
+  try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch{data={}}
+  store={put:async(c,d)=>{localStorage.setItem(KEY,JSON.stringify({...data,[c]:d}))}};
+  try{navigator.storage?.persist?.()}catch{}
+  loaded(true);
+}
+let local=null,wait=()=>L("Apro l'archivio…",'Opening your collection…');
+const whereText=()=>local?L('Sono salvati solo in questo browser: non vengono inviati a nessuno e non si sincronizzano da soli. Se cancelli i dati del browser li perdi, e alcuni browser, come Safari, possono eliminarli se non apri la pagina per qualche giorno. Esporta il file ogni tanto.','It is stored only in this browser: nothing is sent anywhere, and devices do not sync with each other. Clearing your browser data deletes it, and some browsers, such as Safari, may delete it if you do not open the page for several days. Export the file from time to time.'):L('Sono salvati nella pagina su Claude: li ritrovi su ogni dispositivo in cui la apri con il tuo account.','It is stored in this page on Claude: you will find it on any device where you open the page with your account.');
+function loaded(w){local=w;ready=true;if(!touched&&Object.keys(data).some(own))view='mine';touched=true;draw()}
+async function boot(){
+  if(!self.claude?.use)return useLocal();
+  const slow=setTimeout(()=>{if(!ready){wait=()=>L("L'archivio non risponde ancora. Puoi sfogliare il catalogo, i segni arriveranno appena si collega.",'Your collection is not responding yet. You can browse the catalogue; your marks will appear once it connects.');draw()}},10000);
+  let db=null;try{db=await claude.use('db')}catch{}
+  if(!db){clearTimeout(slow);return useLocal()}
+  store={put:(c,d)=>db.doc('markers/'+c).set(d)};
+  db.collection('markers').onSnapshot(s=>{
+    if(s.metadata.fromCache&&!ready)return;
+    clearTimeout(slow);
+    const d={};s.docs.forEach(x=>{if(BY[x.id])d[x.id]={...x.data()}});
+    for(const c in busy)d[c]=data[c];
+    data=d;
+    if(!ready)loaded(false);else draw();
+  },()=>{clearTimeout(slow);ready=false;wait=()=>L('Archivio non raggiungibile. Riapri la pagina per riprovare.','Cannot reach your collection. Reopen the page to try again.');draw()});
+}
+const busy={};
+async function save(c,patch,whole){
+  if(!ready)return false;
+  const old=data[c];
+  data[c]=whole?patch:{...old,...patch};draw();
+  if(busy[c]){busy[c]=2;return true}
+  busy[c]=1;
+  try{
+    for(;;){busy[c]=1;const d={...data[c]};
+      try{await store.put(c,d)}catch(e){if(e?.code!=='unavailable'&&e?.code!=='resource_exhausted')throw e;await new Promise(r=>setTimeout(r,1500+Math.random()*1000));await store.put(c,d)}
+      if(busy[c]!==2)break}
+    delete busy[c];return true;
+  }catch{delete busy[c];if(old)data[c]=old;else delete data[c];draw();$('status').textContent=L(`${BY[c].n} non è stato salvato. Riprova.`,`${BY[c].n} was not saved. Try again.`);return false}
+}
+
+/* ---------- disegno ---------- */
+function pool(){return view==='all'?C:C.filter(m=>(view==='mine'?own:wish)(m.c))}
+// casella = famiglia x luminosità; "buco" = il catalogo ha colori lì, tu nessuno
+const inSat=m=>sat===''||m.sb===+sat&&m.f!=='X';
+const cellOf=m=>C.filter(x=>famOf(x)===famOf(m)&&lb(x)===lb(m)&&inSat(x));
+const isGap=m=>inSat(m)&&m.f!=='X'&&!cellOf(m).some(x=>own(x.c));
+const place=m=>m.l==null?FAM[famOf(m)]:L(`${FAM[famOf(m)]} ${LIG[lb(m)].toLowerCase()}`,`${LIG[lb(m)]} ${FAM[famOf(m)]}`.toLowerCase());
+function gapText(m){
+  const k=cellOf(m),o=k.filter(x=>own(x.c)&&x!==m).length,w=k.filter(x=>wish(x.c)).length;
+  if(m.f==='X')return '';
+  return isGap(m)?L('Copre un buco','Fills a gap')+(w>1?L(`, ne basta 1 di ${w}`,`, 1 of ${w} is enough`):''):L(`Ne hai già ${o} tra ${place(m)}`,`You already have ${o} in ${place(m)}`);
+}
+let tt;function toast(t,undo){
+  const T=$('toast');T.textContent=t;
+  if(undo){const b=document.createElement('button');b.textContent=L('Annulla','Undo');b.onclick=()=>{T.hidden=true;undo()};T.append(b)}
+  T.hidden=false;clearTimeout(tt);tt=setTimeout(()=>T.hidden=true,undo?7000:3500)}
+// tolto dalla wishlist: nel catalogo resta la nota "di recente in wishlist"
+function unwish(c){
+  if(!ready)return;
+  save(c,{wish:false,was:true});
+  toast(L(`${BY[c].n} tolto dalla wishlist`,`${BY[c].n} removed from wishlist`),()=>save(c,{wish:true,was:false}));
+}
+const was=c=>!!data[c]?.was&&!own(c)&&!wish(c);
+function hit(m){
+  const q=norm($('q').value);
+  return(!fam.size||fam.has(famOf(m)))&&(!lig.size||lig.has(lb(m)))&&inSat(m)&&(!low||view!=='mine'||data[m.c]?.low)&&(!gap||view!=='all'||isGap(m))&&(!rec||view!=='all'||was(m.c))&&(!q||norm(m.n+' '+m.c).includes(q));
+}
+const byL=(a,b)=>(lum(b)??10)-(lum(a)??10)||a.i-b.i;
+function draw(){
+  const act=document.activeElement,fk=act?.dataset?.k;
+  const n=C.filter(m=>own(m.c)).length,nw=C.filter(m=>wish(m.c)).length;
+  $('status').textContent=ready?L(`${n} su ${C.length} colori, ${nw} in wishlist`,`${n} of ${C.length} colours, ${nw} on wishlist`)+(local?L('. Salvato solo in questo browser','. Saved only in this browser'):''):wait();
+  $('ioWhere').textContent=local===null?'':whereText();
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  document.querySelectorAll('#satSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sat));
+  $('info').hidden=view!=='info';$('cols').hidden=$('tip').hidden=view==='info';
+  $('tipText').textContent=view==='all'?L("Sul colore, tocca il cuore per la wishlist o l'euro se l'hai acquistato.",'On a colour, tap the heart for your wishlist or the euro sign if you own it.'):L('Tocca un cuore nella mappa per toglierlo dalla wishlist, un buco per vedere i colori che lo coprono.','Tap a heart on the map to remove it from your wishlist, or a gap to see the colours that fill it.');
+  $('openPaste').hidden=view!=='all';
+  const P=pool();
+  const bare=!n&&!nw;let holes=0,filled=0;
+  const cell=(f,l)=>{
+    const ms=C.filter(m=>famOf(m)===f&&(l<0||lb(m)===l)&&(l<0||inSat(m))).sort(byL),span=l<0?'style="grid-column:span 4"':'';
+    if(!ms.length)return `<span class="none" ${span}></span>`;
+    const o=ms.filter(m=>own(m.c)),w=ms.filter(m=>wish(m.c)),hole=!o.length&&l>=0;
+    if(hole){holes++;if(w.length)filled++}
+    const dim=(fam.size&&!fam.has(f))||(lig.size&&l>=0&&!lig.has(l))||(lig.size&&l<0);
+    return `<div class="c${dim?' off':''}${bare||o.length||w.length?'':' hole'}" ${span}><button class="go" data-k="c${f}${l}" data-f="${f}" data-l="${l}" aria-label="${FAM[f]}${l<0?'':', '+LIG[l]}: ${L(`${o.length} in possesso, ${w.length} in wishlist`,`${o.length} owned, ${w.length} on wishlist`)}${hole?w.length?L(', buco coperto dalla wishlist',', gap filled by wishlist'):L(', buco',', gap'):''}"></button>${(bare?ms:ms.filter(m=>own(m.c)||wish(m.c))).map(m=>!bare&&wish(m.c)?`<button class="wq" data-w="${m.c}" data-k="w${m.c}" style="background:${hex(m)}" title="${m.n}" aria-label="${L(`Togli ${m.n} dalla wishlist`,`Remove ${m.n} from wishlist`)}"><b class="hb">${HEART}</b></button>`:`<i style="background:${hex(m)}"></i>`).join('')}</div>`};
+  $('map').innerHTML='<span></span>'+LIG.map((t,l)=>`<button class="h${lig.has(l)?' on':''}" data-k="h${l}" data-l="${l}" aria-pressed="${lig.has(l)}">${t}</button>`).join('')
+    +Object.keys(FAM).map(f=>`<button class="r${fam.has(f)?' on':''}" data-k="r${f}" data-f="${f}" aria-pressed="${fam.has(f)}">${FAM[f]}</button>`+(f==='X'?cell(f,-1):[0,1,2,3].map(l=>cell(f,l)).join(''))).join('');
+  const inS=sat===''?'':L(' tra i ',' among ')+SAT[sat].toLowerCase()+L('',' colours');
+  $('gaps').textContent=bare?'':holes?L(`${holes} ${holes===1?'buco':'buchi'}${inS}. `,`${holes} ${holes===1?'gap':'gaps'}${inS}. `)+(nw?filled?L(`La wishlist ne copre ${filled}, ne restano ${holes-filled}.`,`Your wishlist fills ${filled}, leaving ${holes-filled}.`):L('La wishlist non ne copre nessuno.','Your wishlist fills none of them.'):L('La wishlist è vuota.','Your wishlist is empty.')):L(`Nessun buco${inS}.`,`No gaps${inS}.`);
+  const R=P.filter(hit),g=$('group').value;
+  const bits=[[...fam].map(f=>FAM[f]).join(', '),[...lig].sort().map(l=>LIG[l].toLowerCase()).join(', '),sat===''?'':L('saturazione: ','saturation: ')+SAT[sat].toLowerCase()].filter(Boolean).join(' · ');
+  const nr=C.filter(m=>was(m.c)).length;if(!nr&&rec){rec=false;return draw()}
+  const lows=C.filter(m=>own(m.c)&&data[m.c].low).length;
+  $('sum').innerHTML=`<span><b>${R.length}</b> ${R.length===1?L('colore','colour'):L('colori','colours')}${bits?' · '+bits:''}</span>`
+    +(bits||$('q').value||(low&&view==='mine')||((gap||rec)&&view==='all')?'<button data-k="reset" id="reset">'+L('Mostra tutti','Show all')+'</button>':'')
+    +(view==='mine'&&(lows||low)?`<button data-k="low" id="lowBtn" aria-pressed="${low}">${low?L('Anche gli altri','Show the others too'):L('Da ricomprare','Buy again')+` (${lows})`}</button>`:'')
+    +(view==='all'&&!bare?`<button data-k="gap" id="gapBtn" aria-pressed="${gap}">${gap?L('Anche dove ne ho già','Include covered cells'):L('Solo nei buchi','Only in gaps')}</button>`:'')
+    +(view==='all'&&nr?`<button data-k="rec" id="recBtn" aria-pressed="${rec}">${rec?L('Tutti, non solo i recenti','All, not just recent'):L('Di recente in wishlist','Recently on wishlist')+` (${nr})`}</button>`:'')
+    +(view==='mine'&&n||view==='wish'&&nw?'<button data-k="copy" id="copy">'+L('Copia elenco','Copy list')+'</button>':'');
+  const G=g==='f'?Object.keys(FAM).map(f=>[FAM[f],R.filter(m=>famOf(m)===f).sort(byL)])
+    :g==='l'?[...LIG.map((t,l)=>[t,R.filter(m=>lb(m)===l).sort((a,b)=>Object.keys(FAM).indexOf(famOf(a))-Object.keys(FAM).indexOf(famOf(b))||byL(a,b))]),['Blender',R.filter(m=>lb(m)<0)]]
+    :[...[2,1,0].map(s=>[SAT[s],R.filter(m=>m.sb===s&&m.f!=='X')]),['Blender',R.filter(m=>m.f==='X')]];
+  $('list').innerHTML=G.filter(x=>x[1].length).map(([t,ms])=>`<h2>${t} <span>${ms.length}</span></h2><div class="grid">${ms.map(m=>{
+    const o=own(m.c),w=wish(m.c);
+    const bg=hex(m),fg=ink(bg);
+    if(view==='all')return `<div class="t"><span class="s" style="background:${bg};color:${fg}">${m.c}</span>${o?'':`<button class="ic h" style="color:${fg}" data-k="h_${m.c}" data-c="${m.c}" data-a="wish" aria-pressed="${w}" aria-label="${m.n} ${L('in wishlist','on wishlist')}"><span>${w?HEART:HEARTO}</span></button>`}<button class="ic d" style="color:${fg}" data-k="d_${m.c}" data-c="${m.c}" data-a="own" aria-pressed="${o}" aria-label="${m.n} ${L('acquistato','owned')}"><span>${EURO}</span></button>${m.n}${was(m.c)?`<button class="was" data-k="n_${m.c}" data-c="${m.c}" data-a="was" aria-label="${L(`Rimuovi la nota di recente in wishlist da ${m.n}`,`Remove the recently on wishlist note from ${m.n}`)}">${L('Di recente in wishlist','Recently on wishlist')}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`:''}</div>`;
+    return `<button class="t" data-k="t${m.c}" data-c="${m.c}"><span class="s" style="background:${bg};color:${fg}">${m.c}${w?`<b class="hb">${HEART}</b>`:''}</span>${m.n}${o&&data[m.c].low?`<em>${L('Sta finendo','Running low')}</em>`:''}${view==='wish'?`<small class="dim">${gapText(m)}</small>`:''}</button>`}).join('')}</div>`).join('')
+    ||`<p id="empty">${view==='mine'&&!n?L('Non hai ancora segnato nessun colore. Passa al catalogo e tocca quelli che hai.','You have not marked any colours yet. Go to the catalogue and tap the ones you own.'):view==='wish'&&!nw?L('La wishlist è vuota. Tocca un buco nella mappa per scegliere un colore che lo copra.','Your wishlist is empty. Tap a gap on the map to choose a colour that fills it.'):L('Nessun colore con questi filtri.','No colours match these filters.')}</p>`;
+  if(fk)document.querySelector(`[data-k="${fk}"]`)?.focus({preventScroll:true});
+}
+
+/* ---------- comandi ---------- */
+$('lang').onclick=()=>{lang=L('en','it');try{localStorage.setItem(LKEY,lang)}catch{}applyLang();draw()};
+const flip=(s,v)=>s.has(v)?s.delete(v):s.add(v);
+$('tabs').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;touched=true;draw()}};
+$('satSeg').onclick=e=>{const v=e.target.dataset.s;if(v!==undefined){sat=v;draw()}};
+$('map').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const{f,l,w:wc}=b.dataset;
+  if(wc)return unwish(wc);
+  if(b.classList.contains('go')){
+    const same=fam.size===1&&fam.has(f)&&(l<0?!lig.size:lig.size===1&&lig.has(+l));
+    fam.clear();lig.clear();
+    if(!same){
+      fam.add(f);if(l>=0)lig.add(+l);
+      const k=C.filter(m=>famOf(m)===f&&(l<0||lb(m)===+l)&&inSat(m)),o=k.some(m=>own(m.c)),w=k.some(m=>wish(m.c));
+      if(view==='mine'&&!o)view=w?'wish':'all';else if(view==='wish'&&!w)view='all';
+    }
+    draw();
+    if(!same&&innerWidth<900)$('right').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  }else{f?flip(fam,f):flip(lig,+l);draw()}
+};
+$('q').oninput=draw;$('group').onchange=draw;
+$('sum').onclick=async e=>{
+  const i=e.target.id;
+  if(i==='reset'){fam.clear();lig.clear();sat='';low=gap=rec=false;$('q').value='';draw()}
+  if(i==='recBtn'){rec=!rec;draw()}
+  if(i==='gapBtn'){gap=!gap;draw()}
+  if(i==='lowBtn'){low=!low;draw()}
+  if(i==='copy'){
+    const t=C.filter(m=>(view==='wish'?wish:own)(m.c)).map(m=>m.c+' '+m.n).join('\n');
+    try{await navigator.clipboard.writeText(t);e.target.textContent=L('Copiato','Copied')}catch{e.target.textContent=L('Copia non riuscita','Copy failed')}
+  }
+};
+$('list').onclick=e=>{
+  const b=e.target.closest('button'),c=b?.dataset.c;if(!c)return;
+  if(view!=='all')return openDet(c);
+  const m=BY[c];
+  if(!ready)return toast(L("L'archivio non è ancora pronto.",'Your collection is not ready yet.'));
+  if(b.dataset.a==='was')return save(c,{was:false});
+  if(b.dataset.a==='own'){const o=own(c);save(c,o?{own:false}:{own:true,wish:false,was:false});toast(o?L(`${m.n} tolto dai tuoi`,`${m.n} removed from yours`):L(`${m.n} è tra i tuoi`,`${m.n} added to yours`))}
+  else if(wish(c)){save(c,{wish:false});toast(L(`${m.n} tolto dalla wishlist`,`${m.n} removed from wishlist`))}
+  else{save(c,{wish:true,was:false});const g=gapText(m);toast(L(`${m.n} in wishlist.`,`${m.n} added to wishlist.`)+(g?` ${g}${isGap(m)?': '+place(m):''}`:''))}
+};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d)d.close()});
+
+function openDet(c){
+  cur=c;const m=BY[c],d=data[c]||{};
+  $('dS').style.cssText=`background:${hex(m)};color:${ink(hex(m))}`;$('dS').innerHTML=`<span>${c}</span>`+(mio(m)?`<small style="background:${mio(m)};color:${ink(mio(m))}">${L('Sul tuo foglio','On your paper')}</small>`:'');
+  $('dT').textContent=m.n;
+  $('dI').textContent=m.l==null?L('Sfumatore incolore','Colourless blender'):L(`Luminosità ${m.l} su 9, saturazione ${m.s} su 9`,`Lightness ${m.l} of 9, saturation ${m.s} of 9`);
+  $('dLow').checked=!!d.low;$('dFam').value=famOf(m);$('dNote').value=d.note||'';$('dLevL').hidden=m.l==null;$('dLev').value=lb(m);
+  const w=wish(c);$('dLowL').hidden=w;$('dBuy').hidden=!w;$('dDel').textContent=w?L('Togli dalla wishlist','Remove from wishlist'):L('Togli dai miei','Remove from mine');
+  $('dGap').textContent=w?gapText(m):'';$('dGap').hidden=!$('dGap').textContent;
+  near();if(!$('det').open)$('det').showModal();
+}
+function near(){
+  $('dN').innerHTML=C.filter(m=>(own(m.c)||m.c===cur)&&famOf(m)===famOf(BY[cur])).sort(byL).map(m=>`<button data-c="${m.c}" aria-current="${m.c===cur}" aria-label="${m.n}" style="background:${hex(m)};color:${ink(hex(m))}">${m.c}</button>`).join('');
+}
+const note=()=>{if(cur&&($('dNote').value.trim())!==(data[cur]?.note||''))save(cur,{note:$('dNote').value.trim()})};
+$('dN').onclick=e=>{const c=e.target.dataset.c;if(c){note();openDet(c)}};
+$('dLow').onchange=()=>save(cur,{low:$('dLow').checked});
+$('dFam').onchange=()=>{save(cur,{fam:$('dFam').value});near()};
+$('dLev').onchange=()=>{save(cur,{lev:+$('dLev').value});near()};
+$('dNote').onchange=note;
+$('det').addEventListener('close',note);
+$('dDel').onclick=()=>{note();if(wish(cur))unwish(cur);else save(cur,{own:false,low:false});$('det').close()};
+$('dBuy').onclick=()=>{note();save(cur,{own:true,wish:false,was:false});$('det').close();toast(L(`${BY[cur].n} è tra i tuoi`,`${BY[cur].n} added to yours`))};
+
+function parse(t){
+  const ok=new Set,no=[];
+  for(const p of t.split(/[\n,;]+/)){
+    if(!p.trim())continue;
+    const k=NAMES[norm(p)];if(k){ok.add(k.c);continue}
+    const cs=(p.toUpperCase().match(/\b(?:[A-Z]{1,2}\d{1,3}|XBB|XB|BL)\b/g)||[]).map(c=>ALIAS[c]||c);
+    if(!cs.length)no.push(p.trim());
+    cs.forEach(c=>BY[c]?ok.add(c):no.push(c));
+  }
+  return{ok:[...ok],no};
+}
+$('openPaste').onclick=()=>{$('pasteOut').textContent='';$('paste').showModal()};
+const addList=async W=>{
+  if(!ready){$('pasteOut').textContent=L("L'archivio non è ancora pronto. Riprova tra poco.",'Your collection is not ready yet. Try again shortly.');return}
+  const{ok,no}=parse($('pasteText').value),nu=ok.filter(c=>!own(c)&&!(W&&wish(c))),bad=[];
+  $('addPaste').disabled=$('addWish').disabled=true;
+  for(let i=0;i<nu.length;i++){$('pasteOut').textContent=L(`Salvo ${i+1} di ${nu.length}…`,`Saving ${i+1} of ${nu.length}…`);if(!await save(nu[i],W?{wish:true,was:false}:{own:true,wish:false,was:false}))bad.push(nu[i])}
+  $('addPaste').disabled=$('addWish').disabled=false;
+  const left=[...no,...bad];
+  $('pasteOut').textContent=L(`${nu.length-bad.length} aggiunti, ${ok.length-nu.length} già segnati.`,`${nu.length-bad.length} added, ${ok.length-nu.length} already marked.`)+(no.length?L(' Non riconosciuti: ',' Not recognised: ')+no.join(', ')+'.':'')+(bad.length?L(' Non salvati: ',' Not saved: ')+bad.join(', ')+'.':'');
+  $('pasteText').value=left.join('\n');
+};
+$('addPaste').onclick=()=>addList(false);$('addWish').onclick=()=>addList(true);
+
+/* ---------- esporta e importa ---------- */
+let dl=null;if(self.claude?.use)claude.use('downloads').then(d=>dl=d).catch(()=>{});
+const clean=d=>{ // accetta solo campi noti, il file può venire da chiunque
+  const o={};if(!d||typeof d!=='object')return o;
+  for(const k of ['own','wish','was','low'])if(d[k]===true)o[k]=true;
+  if(o.own){delete o.wish;delete o.was}
+  if(typeof d.note==='string'&&d.note.trim())o.note=d.note.trim().slice(0,300);
+  if(Object.hasOwn(FAM,d.fam))o.fam=d.fam;
+  if([0,1,2,3].includes(d.lev))o.lev=d.lev;
+  if(/^#[0-9a-f]{6}$/.test(d.h))o.h=d.h;
+  return o};
+$('exp').onclick=async()=>{
+  if(!ready){$('ioOut').textContent=L("L'archivio non è ancora pronto. Riprova tra poco.",'Your collection is not ready yet. Try again shortly.');return}
+  const m={};for(const c in data){const d=clean(data[c]);if(Object.keys(d).length)m[c]=d}
+  const t=new Date,p=n=>String(n).padStart(2,'0'),name=`promarker-${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}.json`;
+  const txt=JSON.stringify({app:'promarker',version:1,exported:t.toISOString(),markers:m},null,1);
+  try{
+    if(self.claude?.use){
+      if(!dl)throw{code:'unavailable'};
+      await dl.save({filename:name,data:txt});
+    }else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+    $('ioOut').textContent=L(`Esportato ${name}.`,`Exported ${name}.`);
+  }catch(e){$('ioOut').textContent=e?.code==='declined'?L('Esportazione annullata.','Export cancelled.'):L('Qui il file non si può salvare. Apri la pagina in un browser sul computer e riprova.','The file cannot be saved here. Open the page in a browser on your computer and try again.')}
+};
+const count=p=>C.filter(m=>p(m.c)).length;
+let inc=null;
+$('impFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('ioOut').textContent='';
+  if(!ready){$('ioOut').textContent=L("L'archivio non è ancora pronto. Riprova tra poco.",'Your collection is not ready yet. Try again shortly.');return}
+  let j=null;try{if(f.size<2e6)j=JSON.parse(await f.text())}catch{}
+  if(j?.app!=='promarker'||!j.markers||typeof j.markers!=='object'){$('ioOut').textContent=L(`${f.name} non è un file esportato da questa app. Non ho cambiato nulla.`,`${f.name} was not exported from this app. Nothing was changed.`);return}
+  if(j.version>1){$('ioOut').textContent=L('Il file viene da una versione più recente. Aggiorna la pagina e riprova.','This file comes from a newer version. Refresh the page and try again.');return}
+  inc={};let skip=0;for(const c of Object.keys(j.markers)){if(Object.hasOwn(BY,c)){const d=clean(j.markers[c]);if(Object.keys(d).length)inc[c]=d}else skip++}
+  const V=Object.values(inc),some=C.some(m=>own(m.c)||wish(m.c)),o=V.filter(d=>d.own).length,w=V.filter(d=>d.wish).length;
+  $('iSum').textContent=L(`${f.name}: ${o} ${o===1?'colore posseduto':'colori posseduti'}, ${w} in wishlist.`,`${f.name}: ${o} ${o===1?'colour':'colours'} owned, ${w} on wishlist.`)+(skip?L(` ${skip} codici non riconosciuti verranno saltati.`,` Unrecognised codes that will be skipped: ${skip}.`):'')+(some?L(` Ora ne hai ${count(own)}, e ${count(wish)} in wishlist.`,` You currently have ${count(own)}, plus ${count(wish)} on your wishlist.`):'');
+  $('iHow').hidden=$('iRep').hidden=!some;$('iMer').textContent=some?L('Unisci','Merge'):L('Importa','Import');$('iOut').textContent='';$('imp').showModal();
+};
+async function doImport(rep){
+  const W=Object.entries(inc);if(rep)for(const c in data)if(!inc[c])W.push([c,{own:false}]);
+  let bad=0;$('iMer').disabled=$('iRep').disabled=true;
+  for(let i=0;i<W.length;i++){$('iOut').textContent=L(`Salvo ${i+1} di ${W.length}…`,`Saving ${i+1} of ${W.length}…`);
+    const[c,d]=W[i];if(JSON.stringify(clean(data[c]))!==JSON.stringify(d.own===false?{}:d)&&!await save(c,d,true))bad++}
+  $('iMer').disabled=$('iRep').disabled=false;
+  if(bad)$('iOut').textContent=L(`${bad} colori non sono stati salvati. Riprova.`,`Colours not saved: ${bad}. Try again.`);
+  else{$('imp').close();$('ioOut').textContent=L(`Importazione riuscita: ora hai ${count(own)} colori e ${count(wish)} in wishlist.`,`Import complete: colours owned ${count(own)}, on wishlist ${count(wish)}.`)}
+}
+$('iMer').onclick=()=>doImport(false);$('iRep').onclick=()=>doImport(true);
+
+/* stato conservato tra una versione e l'altra della pagina */
+const hot=self.claude?.hot;
+hot?.snapshot?.(()=>({view,touched,fam:[...fam],lig:[...lig],sat,low,gap,rec,q:$('q').value,g:$('group').value,p:$('pasteText').value,po:$('paste').open}));
+const start=d=>{
+  if(d&&d.fam){view=d.view;touched=d.touched;fam=new Set(d.fam);lig=new Set(d.lig);sat=d.sat;low=d.low;gap=!!d.gap;rec=!!d.rec;$('q').value=d.q;$('group').value=d.g;$('pasteText').value=d.p;if(d.po)$('paste').showModal()}
+  draw();boot();
+};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
