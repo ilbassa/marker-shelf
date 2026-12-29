@@ -13,8 +13,9 @@ Webapp per tenere traccia dei pennarelli Winsor & Newton Promarker che hai, sfog
 - **Filtri** per famiglia, luminosità, saturazione, nome e codice.
 - **Wishlist**: ti dice se un colore copre un buco o se ne hai già di simili. Tocca un cuore nella mappa per toglierlo: nel catalogo resta la nota «Di recente in wishlist», che puoi eliminare.
 - **Scheda del colore**: nota, «sta finendo», famiglia e luminosità modificabili.
+- **Coppie**: affianca due dei tuoi colori e salva quelli che stanno bene insieme, con una nota.
 - **Incolla elenco** e **Copia elenco**: per aggiungere colori in blocco da codici o nomi.
-- **Esporta e importa** tutta la raccolta in un file `.json`, dalla scheda Info.
+- **Esporta e importa** tutta la raccolta in un file `.json`, dalla pagina Info.
 
 ## Come si usa
 

@@ -28,8 +28,15 @@ button{cursor:pointer;background:none;border:0;padding:0}
 <main>
 <style>
 header>div:first-child{flex:1 1 200px}
-#lang{min-height:44px;padding:0 10px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+#tools{display:flex;margin-right:-9px}
+#tools button{min-height:44px;padding:0 9px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#goInfo[aria-current]{text-decoration-thickness:3px}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);margin-bottom:16px}
+#main{display:flex;gap:22px}
+#main button{min-height:48px;font-size:20px;font-weight:800;color:var(--dim);border-bottom:4px solid transparent;margin-bottom:-1px}
+#main [aria-current]{color:var(--ink);border-color:var(--ink)}
+#tabs{margin-bottom:14px;max-width:420px}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:6px}
 .seg{display:flex;background:var(--soft);border-radius:24px;padding:3px}
 .seg button{flex:1 0 auto;min-height:44px;padding:0 13px;border-radius:21px;font-weight:600;white-space:nowrap}
 .seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -38,11 +45,13 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-cont
 </style>
 <header>
   <div><h1 data-en="My Promarkers">I miei Promarker</h1><p id="status" class="dim" role="status"></p></div>
-  <button id="lang"></button>
-  <div class="seg" id="tabs" role="group" aria-label="Vista" data-en-label="View">
-    <button data-v="mine" aria-pressed="false" data-en="Mine">I miei</button><button data-v="wish" aria-pressed="false">Wishlist</button><button data-v="all" aria-pressed="true" data-en="Catalogue">Catalogo</button><button data-v="info" aria-pressed="false">Info</button>
-  </div>
 </header>
+<div id="bar"><nav id="main" aria-label="Sezioni" data-en-label="Sections"><button data-n="colors" data-en="Colours">Colori</button><button data-n="pairs" data-en="Pairs">Coppie</button></nav>
+  <div id="tools"><button id="goInfo">Info</button><button id="lang"></button></div>
+</div>
+<div class="seg" id="tabs" role="group" aria-label="Quali colori" data-en-label="Which colours">
+  <button data-v="mine" aria-pressed="false" data-en="Mine">I miei</button><button data-v="wish" aria-pressed="false">Wishlist</button><button data-v="all" aria-pressed="true" data-en="Catalogue">Catalogo</button>
+</div>
 <div id="tip"><p id="tipText"></p><button class="btn" id="openPaste" data-en="Paste list">Incolla elenco</button></div>
 
 <style>
@@ -130,6 +139,43 @@ label.btn:focus-within{outline:3px solid var(--hot);outline-offset:2px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #ioOut{margin-top:8px;font-weight:600}
 </style>
+<style>
+#pairs{max-width:860px}
+#pairs h2{font-size:22px;font-weight:800;line-height:1.15;margin:28px 0 12px}
+#pairs h2 span{font-weight:400;color:var(--dim)}
+#boxes{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;border-radius:16px;overflow:hidden}
+#boxes button{height:clamp(150px,34vw,230px);padding:14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;line-height:1.2;outline-offset:-5px}
+#boxes b{font-weight:800;font-size:18px}
+#boxes .empty{align-items:center;justify-content:center;text-align:center;gap:6px;font-weight:600;color:var(--dim);background:var(--soft);border:1.5px dashed var(--dim)}
+#boxes .empty:first-child{border-radius:16px 0 0 16px;border-right-width:0}#boxes .empty:last-child{border-radius:0 16px 16px 0}
+#boxes .empty svg{width:28px;height:28px}
+#pForm label{display:grid;gap:5px;font-weight:600;margin-top:14px}
+#pNote{min-height:84px;font-weight:400}
+#pHint{margin-top:8px}
+#pForm .acts{justify-content:flex-start;margin-top:12px}
+.btn:disabled{opacity:.4;cursor:default}
+#pList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:22px 16px;align-items:start}
+.pr>div:first-child{display:grid;grid-template-columns:1fr 1fr;border-radius:10px;overflow:hidden}
+.pr>div:first-child span{height:84px;padding:8px 10px;display:flex;align-items:flex-end;font-weight:600;font-size:14px}
+.pr h3{font-size:16px;font-weight:800;line-height:1.25;margin-top:8px}
+.pr p{margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pr .pa{display:flex;gap:18px}.pr .pa button{min-height:44px;font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#pick{width:min(620px,calc(100vw - 24px))}
+#pick .in{gap:10px}#pkList h3{font-size:16px;font-weight:800;margin:10px 0 6px}
+#pkQ{min-height:44px;width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+</style>
+<section id="pairs" hidden>
+  <form id="pForm">
+    <p data-en="Choose two of your colours and write down why they work together.">Scegli due dei tuoi colori e segnati perché funzionano insieme.</p>
+    <div id="boxes"></div>
+    <label><span data-en="Note">Nota</span><textarea id="pNote" maxlength="500" placeholder="Es. ombre fredde sui muri chiari" data-en-ph="E.g. cool shadows on light walls"></textarea></label>
+    <p id="pHint" class="dim" role="status"></p>
+    <div class="acts"><button class="btn full" id="pSave"></button><button class="btn" type="button" id="pClear" data-en="Clear">Svuota</button></div>
+  </form>
+  <h2 id="pTitle"></h2>
+  <div id="pList"></div>
+</section>
+
 <section id="info" hidden>
   <div><h2 data-en="What it is for">A cosa serve</h2>
     <p data-en="Keeping track of the Promarkers you own, choosing them by colour family, lightness and saturation, and seeing which purchases would fill a gap in your collection.">A tenere traccia dei Promarker che hai, sceglierli per famiglia di colore, luminosità e saturazione, e capire quali acquisti riempiono un buco nella raccolta.</p></div>
@@ -137,11 +183,12 @@ label.btn:focus-within{outline:3px solid var(--hot);outline-offset:2px}
     <li data-en="<b>Catalogue:</b> on a colour, tap the euro sign if you own it or the heart if you want it. Tap again to undo."><b>Catalogo:</b> sul colore, tocca l'euro se ce l'hai o il cuore se lo vuoi. Tocca di nuovo per togliere.</li>
     <li data-en="<b>Map:</b> solid colours are yours, hearts are on your wishlist, dashed cells are gaps. Where there is nothing, the catalogue has no colours."><b>Mappa:</b> il colore pieno è tuo, il cuore è in wishlist, la casella tratteggiata è un buco. Dove non c'è nulla, il catalogo non ha colori.</li>
     <li data-en="<b>Filters:</b> tap a family, a lightness level or a cell. Saturation also affects which cells count as gaps."><b>Filtri:</b> tocca una famiglia, un livello o una casella. La saturazione vale anche per il calcolo dei buchi.</li>
+    <li data-en="<b>Pairs:</b> put two of your colours side by side and save the ones that work well together, with a note."><b>Coppie:</b> affianca due dei tuoi colori e salva quelli che stanno bene insieme, con una nota.</li>
     <li data-en="<b>Before you buy:</b> tap the hearts on the map to trim your wishlist. The catalogue keeps a “Recently on wishlist” note, which you can remove with the ✕."><b>Prima dell'acquisto:</b> tocca i cuori nella mappa per sfoltire la wishlist. Nel catalogo resta la nota «Di recente in wishlist», che togli con la ✕.</li>
     <li data-en="<b>Colour card:</b> in “Mine” or “Wishlist”, tap a colour to add a note, mark it as running low, or change its family and lightness."><b>Scheda:</b> in «I miei» o in «Wishlist» tocca un colore per aggiungere una nota, segnare che sta finendo o cambiare famiglia e luminosità.</li></ul></div>
   <div><h2 data-en="Your data">I tuoi dati</h2>
     <p id="ioWhere"></p>
-    <p data-en="The .json file contains everything: colours, wishlist and notes. Use it as a backup or to move to another device.">Il file .json contiene tutto: colori, wishlist e note. Usalo come copia di sicurezza o per passare a un altro dispositivo.</p>
+    <p data-en="The .json file contains everything: colours, wishlist, notes and pairs. Use it as a backup or to move to another device.">Il file .json contiene tutto: colori, wishlist, note e coppie. Usalo come copia di sicurezza o per passare a un altro dispositivo.</p>
     <div class="acts"><button class="btn full" id="exp" data-en="Export .json file">Esporta file .json</button><label class="btn"><span data-en="Import .json file">Importa file .json</span><input class="vh" type="file" id="impFile" accept=".json,application/json"></label></div>
     <p id="ioOut" role="status"></p></div>
   <div><h2 data-en="Where the colours come from">Da dove vengono i colori</h2>
@@ -180,6 +227,13 @@ textarea{width:100%;min-height:150px;padding:10px 12px;resize:vertical}
 #dN button{flex:1 0 52px;height:52px;border-radius:6px;font-size:13px;font-weight:600}
 #dN [aria-current=true]{outline:3px solid var(--ink);outline-offset:-3px}
 </style>
+<dialog id="pick" aria-labelledby="pkT"><div class="in">
+  <h2 id="pkT"></h2>
+  <input id="pkQ" type="search" placeholder="Cerca nome o codice" data-en-ph="Search name or code" aria-label="Cerca nome o codice" data-en-label="Search name or code">
+  <div id="pkList"></div>
+  <div class="acts"><button class="btn" data-close data-en="Cancel">Annulla</button></div>
+</div></dialog>
+
 <dialog id="paste" aria-labelledby="pT"><div class="in">
   <h2 id="pT" data-en="Paste your list">Incolla il tuo elenco</h2>
   <p data-en="Codes or names, separated by commas or line breaks. Colours already marked stay as they are.">Codici o nomi inglesi, separati da virgole o a capo. Quelli già segnati restano come sono.</p>
@@ -265,7 +319,7 @@ NAMES['light pink']=BY.R228;NAMES.verdigris=NAMES.verdoso=BY.C426;
 
 const HEART='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.500 3 12.300A5.800 5.800 0 0 1 12 5a5.800 5.800 0 0 1 9 7.300z"/></svg>',HEARTO=HEART.replace('fill="currentColor"','fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"'),EURO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M18.500 6.200A7.500 7.500 0 1 0 18.500 17.800M3.500 10.300h10M3.500 13.900h9"/></svg>';
 $('kw').innerHTML=`<b class="hb">${HEART}</b>`;
-let data={},ready=false,view='all',touched=false,fam=new Set,lig=new Set,sat='',low=false,gap=false,rec=false,cur=null,store=null;
+let data={},ready=false,view='all',lastC='all',touched=false,fam=new Set,lig=new Set,sat='',low=false,gap=false,rec=false,cur=null,store=null;
 const own=c=>!!data[c]?.own, wish=c=>!!data[c]?.wish&&!own(c), famOf=m=>FAM[data[m.c]?.fam]?data[m.c].fam:m.f;
 // il livello scelto a mano vince sul catalogo; h è la tinta misurata sul proprio foglio, mostrata nella scheda
 // lev salvato: 0 molto chiaro, 1 chiaro, 2 medio, 3 scuro. I primi due ora sono una colonna sola; i valori restano gli stessi per non rompere dati ed esportazioni
@@ -274,22 +328,30 @@ const hex=m=>m.h, mio=m=>/^#[0-9a-f]{6}$/.test(data[m.c]?.h)?data[m.c].h:'';
 const ink=h=>{const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return v[0]*.3+v[1]*.59+v[2]*.11>130?'#141414':'#fff'};
 
 /* ---------- archivio: db dell'artifact, altrimenti localStorage ---------- */
-const KEY='promarker-v1';
+const KEY='promarker-v1',PKEY='promarker-pairs-v1';
 function useLocal(){
   try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch{data={}}
   store={put:async(c,d)=>{localStorage.setItem(KEY,JSON.stringify({...data,[c]:d}))}};
+  try{setPairs(Object.values(JSON.parse(localStorage.getItem(PKEY))||{}))}catch{}
+  const keep=d=>localStorage.setItem(PKEY,JSON.stringify(d));
+  pstore={put:async(id,d)=>keep({...pairs,[id]:d}),del:async id=>{const d={...pairs};delete d[id];keep(d)}};pready=true;
   try{navigator.storage?.persist?.()}catch{}
   loaded(true);
 }
 let local=null,wait=()=>L("Apro l'archivio…",'Opening your collection…');
 const whereText=()=>local?L('Sono salvati solo in questo browser: non vengono inviati a nessuno e non si sincronizzano da soli. Se cancelli i dati del browser li perdi, e alcuni browser, come Safari, possono eliminarli se non apri la pagina per qualche giorno. Esporta il file ogni tanto.','It is stored only in this browser: nothing is sent anywhere, and devices do not sync with each other. Clearing your browser data deletes it, and some browsers, such as Safari, may delete it if you do not open the page for several days. Export the file from time to time.'):L('Sono salvati nella pagina su Claude: li ritrovi su ogni dispositivo in cui la apri con il tuo account.','It is stored in this page on Claude: you will find it on any device where you open the page with your account.');
-function loaded(w){local=w;ready=true;if(!touched&&Object.keys(data).some(own))view='mine';touched=true;draw()}
+function loaded(w){local=w;ready=true;if(Object.keys(data).some(own)){if(!touched)view='mine';else if(view==='info'||view==='pairs')lastC='mine'}touched=true;draw()}
 async function boot(){
   if(!self.claude?.use)return useLocal();
   const slow=setTimeout(()=>{if(!ready){wait=()=>L("L'archivio non risponde ancora. Puoi sfogliare il catalogo, i segni arriveranno appena si collega.",'Your collection is not responding yet. You can browse the catalogue; your marks will appear once it connects.');draw()}},10000);
   let db=null;try{db=await claude.use('db')}catch{}
   if(!db){clearTimeout(slow);return useLocal()}
   store={put:(c,d)=>db.doc('markers/'+c).set(d)};
+  pstore={put:(id,d)=>db.doc('pairs/'+id).set(d),del:id=>db.doc('pairs/'+id).delete()};
+  db.collection('pairs').onSnapshot(s=>{
+    if(s.metadata.fromCache&&!pready)return;
+    setPairs(s.docs.map(x=>x.data()));pready=true;draw();
+  },()=>{pready=false;draw()});
   db.collection('markers').onSnapshot(s=>{
     if(s.metadata.fromCache&&!ready)return;
     clearTimeout(slow);
@@ -313,6 +375,71 @@ async function save(c,patch,whole){
     delete busy[c];return true;
   }catch{delete busy[c];if(old)data[c]=old;else delete data[c];draw();$('status').textContent=L(`${BY[c].n} non è stato salvato. Riprova.`,`${BY[c].n} was not saved. Try again.`);return false}
 }
+
+/* ---------- coppie ---------- */
+// id = i due codici in ordine alfabetico, così la stessa coppia non si duplica
+const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
+let pairs={},pready=false,pstore=null,duo=[null,null],slot=0,pedit=null;
+const pid=(a,b)=>[a,b].sort().join('-');
+const cleanPair=p=>{
+  if(!p||typeof p!=='object'||p.a===p.b||!Object.hasOwn(BY,p.a)||!Object.hasOwn(BY,p.b))return null;
+  return{a:p.a,b:p.b,note:typeof p.note==='string'?p.note.trim().slice(0,500):'',t:typeof p.t==='string'&&!isNaN(Date.parse(p.t))?p.t:new Date(0).toISOString()}};
+function setPairs(list){pairs={};for(const x of list){const p=cleanPair(x);if(p)pairs[pid(p.a,p.b)]=p}}
+async function savePair(id,d){ // d null = elimina
+  if(!pready)return false;
+  const old=pairs[id],run=()=>d?pstore.put(id,d):pstore.del(id);
+  // l'archivio locale parte da "pairs", quindi si scrive prima di aggiornarlo
+  const job=run();if(d)pairs[id]=d;else delete pairs[id];draw();
+  try{await job.catch(async e=>{if(e?.code!=='unavailable'&&e?.code!=='resource_exhausted')throw e;await new Promise(r=>setTimeout(r,1800));await run()});return true}
+  catch{if(old)pairs[id]=old;else delete pairs[id];draw();toast(L('La modifica alla coppia non è stata salvata. Riprova.','The change to this pair was not saved. Try again.'));return false}
+}
+function drawPairs(){
+  $('boxes').innerHTML=duo.map((c,i)=>{
+    const lab=i?L('secondo colore','second colour'):L('primo colore','first colour');
+    if(!c)return `<button type="button" class="empty" data-k="box${i}" data-i="${i}">${PLUS}${L('Scegli il ','Choose the ')+lab}</button>`;
+    const m=BY[c];return `<button type="button" data-k="box${i}" data-i="${i}" style="background:${hex(m)};color:${ink(hex(m))}" aria-label="${m.n}. ${L('Cambia il ','Change the ')+lab}"><b>${m.n}</b>${c}</button>`}).join('');
+  const full=duo[0]&&duo[1],id=full&&pid(...duo),dup=full&&pairs[id]&&id!==pedit;
+  $('pSave').textContent=pedit||dup?L('Aggiorna coppia','Update pair'):L('Salva coppia','Save pair');
+  $('pSave').disabled=!full||!pready;
+  $('pClear').hidden=!duo[0]&&!duo[1]&&!$('pNote').value;
+  $('pHint').textContent=dup?L('Questa coppia c\'è già: salvando sostituisci la sua nota.','You already have this pair: saving replaces its note.'):'';
+  const P=Object.entries(pairs).sort((x,y)=>y[1].t.localeCompare(x[1].t));
+  $('pTitle').innerHTML=L('Le tue coppie','Your pairs')+(P.length?` <span>${P.length}</span>`:'');
+  $('pList').innerHTML=P.map(([k,p])=>{const[a,b]=[BY[p.a],BY[p.b]],sw=m=>`<span style="background:${hex(m)};color:${ink(hex(m))}">${m.c}</span>`;
+    return `<article class="pr"><div>${sw(a)}${sw(b)}</div><h3>${a.n} + ${b.n}</h3>${p.note?`<p>${esc(p.note)}</p>`:''}<div class="pa"><button data-k="pe${k}" data-e="${k}" aria-label="${L('Modifica','Edit')} ${a.n} + ${b.n}">${L('Modifica','Edit')}</button><button data-k="pd${k}" data-d="${k}" aria-label="${L('Elimina','Delete')} ${a.n} + ${b.n}">${L('Elimina','Delete')}</button></div></article>`}).join('')
+    ||`<p class="dim">${pready?L('Non hai ancora salvato nessuna coppia.','You have not saved any pairs yet.'):wait()}</p>`;
+}
+function drawPick(){
+  const q=norm($('pkQ').value),O=C.filter(m=>own(m.c)&&m.c!==duo[1-slot]),R=O.filter(m=>!q||norm(m.n+' '+m.c).includes(q));
+  $('pkT').textContent=slot?L('Scegli il secondo colore','Choose the second colour'):L('Scegli il primo colore','Choose the first colour');
+  $('pkQ').hidden=!O.length;
+  $('pkList').innerHTML=Object.keys(FAM).map(f=>[f,R.filter(m=>famOf(m)===f).sort(byL)]).filter(x=>x[1].length).map(([f,ms])=>`<h3>${FAM[f]}</h3><div class="grid">${ms.map(m=>`<button class="t" data-c="${m.c}" aria-current="${duo[slot]===m.c}"><span class="s" style="background:${hex(m)};color:${ink(hex(m))}">${m.c}</span>${m.n}</button>`).join('')}</div>`).join('')
+    ||`<p>${O.length?L('Nessuno dei tuoi colori corrisponde alla ricerca.','None of your colours match this search.'):L('Prima segna nel catalogo i colori che hai.','First mark the colours you own in the catalogue.')}</p>`;
+}
+function clearDuo(){duo=[null,null];pedit=null;$('pNote').value='';drawPairs()}
+$('boxes').onclick=e=>{const b=e.target.closest('button');if(!b)return;slot=+b.dataset.i;$('pkQ').value='';drawPick();$('pick').showModal()};
+$('pkQ').oninput=drawPick;
+$('pkList').onclick=e=>{
+  const c=e.target.closest('button')?.dataset.c;if(!c)return;
+  duo[slot]=c;$('pick').close();
+  const p=duo[0]&&duo[1]&&pairs[pid(...duo)];if(p&&!$('pNote').value.trim())$('pNote').value=p.note;
+  drawPairs();document.querySelector(duo[1-slot]?'#pNote':`[data-k="box${1-slot}"]`)?.focus({preventScroll:true});
+};
+$('pNote').oninput=()=>{$('pClear').hidden=!duo[0]&&!duo[1]&&!$('pNote').value};
+$('pClear').onclick=clearDuo;
+$('pForm').onsubmit=async e=>{
+  e.preventDefault();if(!duo[0]||!duo[1]||!pready)return;
+  const[a,b]=duo,id=pid(a,b),was=pedit,had=!!pairs[id]||!!was,note=$('pNote').value.trim();
+  const d={a,b,note,t:pairs[was||id]?.t||new Date().toISOString()};
+  $('pSave').disabled=true;
+  const ok=await savePair(id,d)&&(!was||was===id||await savePair(was,null));
+  if(ok){clearDuo();toast(had?L('Coppia aggiornata','Pair updated'):L('Coppia salvata','Pair saved'))}else drawPairs();
+};
+$('pList').onclick=e=>{
+  const{e:ed,d:de}=e.target.dataset;
+  if(ed&&pairs[ed]){const p=pairs[ed];duo=[p.a,p.b];pedit=ed;$('pNote').value=p.note;drawPairs();$('pairs').scrollIntoView();$('pNote').focus({preventScroll:true})}
+  if(de&&pairs[de]){const p=pairs[de];if(pedit===de)clearDuo();savePair(de,null);toast(L('Coppia eliminata','Pair deleted'),()=>savePair(de,p))}
+};
 
 /* ---------- disegno ---------- */
 function pool(){return view==='all'?C:C.filter(m=>(view==='mine'?own:wish)(m.c))}
@@ -349,7 +476,12 @@ function draw(){
   $('ioWhere').textContent=local===null?'':whereText();
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
   document.querySelectorAll('#satSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sat));
-  $('info').hidden=view!=='info';$('cols').hidden=$('tip').hidden=view==='info';
+  const inC=view!=='info'&&view!=='pairs';if(inC)lastC=view;
+  $('tabs').hidden=!inC;
+  const now=(b,on)=>on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  document.querySelectorAll('#main button').forEach(b=>now(b,b.dataset.n==='pairs'?view==='pairs':inC));now($('goInfo'),view==='info');
+  $('info').hidden=view!=='info';$('pairs').hidden=view!=='pairs';$('cols').hidden=$('tip').hidden=view==='info'||view==='pairs';
+  drawPairs();
   $('tipText').textContent=view==='all'?L("Sul colore, tocca il cuore per la wishlist o l'euro se l'hai acquistato.",'On a colour, tap the heart for your wishlist or the euro sign if you own it.'):L('Tocca un cuore nella mappa per toglierlo dalla wishlist, un buco per vedere i colori che lo coprono.','Tap a heart on the map to remove it from your wishlist, or a gap to see the colours that fill it.');
   $('openPaste').hidden=view!=='all';
   const P=pool();
@@ -391,6 +523,9 @@ function draw(){
 $('toCoffee').onclick=()=>{view='info';touched=true;draw();$('coffee').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('coffee').focus({preventScroll:true})};
 $('lang').onclick=()=>{lang=L('en','it');try{localStorage.setItem(LKEY,lang)}catch{}applyLang();draw()};
 const flip=(s,v)=>s.has(v)?s.delete(v):s.add(v);
+// tornando su Colori si riapre l'ultima vista usata
+$('main').onclick=e=>{const n=e.target.dataset.n;if(n){view=n==='pairs'?'pairs':lastC;touched=true;draw()}};
+$('goInfo').onclick=()=>{view='info';touched=true;draw();scrollTo(0,0)};
 $('tabs').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;touched=true;draw()}};
 $('satSeg').onclick=e=>{const v=e.target.dataset.s;if(v!==undefined){sat=v;draw()}};
 $('map').onclick=e=>{
@@ -492,10 +627,10 @@ const clean=d=>{ // accetta solo campi noti, il file può venire da chiunque
   if(/^#[0-9a-f]{6}$/.test(d.h))o.h=d.h;
   return o};
 $('exp').onclick=async()=>{
-  if(!ready){$('ioOut').textContent=L("L'archivio non è ancora pronto. Riprova tra poco.",'Your collection is not ready yet. Try again shortly.');return}
+  if(!ready||!pready){$('ioOut').textContent=L("L'archivio non è ancora pronto. Riprova tra poco.",'Your collection is not ready yet. Try again shortly.');return}
   const m={};for(const c in data){const d=clean(data[c]);if(Object.keys(d).length)m[c]=d}
   const t=new Date,p=n=>String(n).padStart(2,'0'),name=`promarker-${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}.json`;
-  const txt=JSON.stringify({app:'promarker',version:1,exported:t.toISOString(),markers:m},null,1);
+  const txt=JSON.stringify({app:'promarker',version:1,exported:t.toISOString(),markers:m,pairs:Object.values(pairs)},null,1);
   try{
     if(self.claude?.use){
       if(!dl)throw{code:'unavailable'};
@@ -505,17 +640,18 @@ $('exp').onclick=async()=>{
   }catch(e){$('ioOut').textContent=e?.code==='declined'?L('Esportazione annullata.','Export cancelled.'):L('Qui il file non si può salvare. Apri la pagina in un browser sul computer e riprova.','The file cannot be saved here. Open the page in a browser on your computer and try again.')}
 };
 const count=p=>C.filter(m=>p(m.c)).length;
-let inc=null;
+let inc=null,pinc=null; // pinc null = file senza coppie: quelle attuali non si toccano
 $('impFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   $('ioOut').textContent='';
-  if(!ready){$('ioOut').textContent=L("L'archivio non è ancora pronto. Riprova tra poco.",'Your collection is not ready yet. Try again shortly.');return}
+  if(!ready||!pready){$('ioOut').textContent=L("L'archivio non è ancora pronto. Riprova tra poco.",'Your collection is not ready yet. Try again shortly.');return}
   let j=null;try{if(f.size<2e6)j=JSON.parse(await f.text())}catch{}
   if(j?.app!=='promarker'||!j.markers||typeof j.markers!=='object'){$('ioOut').textContent=L(`${f.name} non è un file esportato da questa app. Non ho cambiato nulla.`,`${f.name} was not exported from this app. Nothing was changed.`);return}
   if(j.version>1){$('ioOut').textContent=L('Il file viene da una versione più recente. Aggiorna la pagina e riprova.','This file comes from a newer version. Refresh the page and try again.');return}
   inc={};let skip=0;for(const c of Object.keys(j.markers)){if(Object.hasOwn(BY,c)){const d=clean(j.markers[c]);if(Object.keys(d).length)inc[c]=d}else skip++}
-  const V=Object.values(inc),some=C.some(m=>own(m.c)||wish(m.c)),o=V.filter(d=>d.own).length,w=V.filter(d=>d.wish).length;
-  $('iSum').textContent=L(`${f.name}: ${o} ${o===1?'colore posseduto':'colori posseduti'}, ${w} in wishlist.`,`${f.name}: ${o} ${o===1?'colour':'colours'} owned, ${w} on wishlist.`)+(skip?L(` ${skip} codici non riconosciuti verranno saltati.`,` Unrecognised codes that will be skipped: ${skip}.`):'')+(some?L(` Ora ne hai ${count(own)}, e ${count(wish)} in wishlist.`,` You currently have ${count(own)}, plus ${count(wish)} on your wishlist.`):'');
+  pinc=Array.isArray(j.pairs)?j.pairs.map(cleanPair).filter(Boolean):null;const np=pinc?.length||0,mp=Object.keys(pairs).length;
+  const V=Object.values(inc),some=mp>0||C.some(m=>own(m.c)||wish(m.c)),o=V.filter(d=>d.own).length,w=V.filter(d=>d.wish).length;
+  $('iSum').textContent=L(`${f.name}: ${o} ${o===1?'colore posseduto':'colori posseduti'}, ${w} in wishlist.`,`${f.name}: ${o} ${o===1?'colour':'colours'} owned, ${w} on wishlist.`)+(np?L(` Coppie: ${np}.`,` Pairs: ${np}.`):'')+(skip?L(` ${skip} codici non riconosciuti verranno saltati.`,` Unrecognised codes that will be skipped: ${skip}.`):'')+(some?L(` Ora ne hai ${count(own)}, e ${count(wish)} in wishlist.`,` You currently have ${count(own)}, plus ${count(wish)} on your wishlist.`)+(mp?L(` Coppie: ${mp}.`,` Pairs: ${mp}.`):''):'');
   $('iHow').hidden=$('iRep').hidden=!some;$('iMer').textContent=some?L('Unisci','Merge'):L('Importa','Import');$('iOut').textContent='';$('imp').showModal();
 };
 async function doImport(rep){
@@ -523,17 +659,22 @@ async function doImport(rep){
   let bad=0;$('iMer').disabled=$('iRep').disabled=true;
   for(let i=0;i<W.length;i++){$('iOut').textContent=L(`Salvo ${i+1} di ${W.length}…`,`Saving ${i+1} of ${W.length}…`);
     const[c,d]=W[i];if(JSON.stringify(clean(data[c]))!==JSON.stringify(d.own===false?{}:d)&&!await save(c,d,true))bad++}
+  if(pinc){
+    const N={};for(const p of pinc)N[pid(p.a,p.b)]=p;
+    for(const k in N)if(JSON.stringify(pairs[k])!==JSON.stringify(N[k])&&!await savePair(k,N[k]))bad++;
+    if(rep)for(const k of Object.keys(pairs))if(!N[k]&&!await savePair(k,null))bad++;
+  }
   $('iMer').disabled=$('iRep').disabled=false;
-  if(bad)$('iOut').textContent=L(`${bad} colori non sono stati salvati. Riprova.`,`Colours not saved: ${bad}. Try again.`);
-  else{$('imp').close();$('ioOut').textContent=L(`Importazione riuscita: ora hai ${count(own)} colori e ${count(wish)} in wishlist.`,`Import complete: colours owned ${count(own)}, on wishlist ${count(wish)}.`)}
+  if(bad)$('iOut').textContent=L(`${bad} elementi non sono stati salvati. Riprova.`,`Items not saved: ${bad}. Try again.`);
+  else{$('imp').close();$('ioOut').textContent=L(`Importazione riuscita: ora hai ${count(own)} colori e ${count(wish)} in wishlist.`,`Import complete: colours owned ${count(own)}, on wishlist ${count(wish)}.`)+(Object.keys(pairs).length?L(` Coppie: ${Object.keys(pairs).length}.`,` Pairs: ${Object.keys(pairs).length}.`):'')}
 }
 $('iMer').onclick=()=>doImport(false);$('iRep').onclick=()=>doImport(true);
 
 /* stato conservato tra una versione e l'altra della pagina */
 const hot=self.claude?.hot;
-hot?.snapshot?.(()=>({view,touched,fam:[...fam],lig:[...lig],bands:3,sat,low,gap,rec,q:$('q').value,g:$('group').value,p:$('pasteText').value,po:$('paste').open}));
+hot?.snapshot?.(()=>({view,touched,fam:[...fam],lig:[...lig],bands:3,sat,low,gap,rec,q:$('q').value,g:$('group').value,p:$('pasteText').value,duo,pedit,pn:$('pNote').value,po:$('paste').open}));
 const start=d=>{
-  if(d&&d.fam){view=d.view;touched=d.touched;fam=new Set(d.fam);lig=new Set(d.bands===3?d.lig:[]);sat=d.sat;low=d.low;gap=!!d.gap;rec=!!d.rec;$('q').value=d.q;$('group').value=d.g;$('pasteText').value=d.p;if(d.po)$('paste').showModal()}
+  if(d&&d.fam){view=d.view;touched=d.touched;fam=new Set(d.fam);lig=new Set(d.bands===3?d.lig:[]);sat=d.sat;low=d.low;gap=!!d.gap;rec=!!d.rec;$('q').value=d.q;$('group').value=d.g;$('pasteText').value=d.p;if(Array.isArray(d.duo)){duo=d.duo.map(c=>Object.hasOwn(BY,c)?c:null);pedit=d.pedit;$('pNote').value=d.pn||''}if(d.po)$('paste').showModal()}
   draw();boot();
 };
 hot?.ready?hot.ready(start):start(hot?.data);

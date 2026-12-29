@@ -13,8 +13,9 @@ It is a single HTML page: no installation, no account, no server. It is availabl
 - **Filters** by family, lightness, saturation, name and code.
 - **Wishlist**: tells you whether a colour fills a gap or you already own similar ones. Tap a heart on the map to remove it. The catalogue then shows a "Recently on wishlist" note, which you can dismiss.
 - **Colour card**: note, "running low" flag, editable family and lightness.
+- **Pairs**: put two of your colours side by side and save the ones that work well together, with a note.
 - **Paste list** and **Copy list**: add colours in bulk from their codes or names.
-- **Export and import** the whole collection as a `.json` file, from the Info tab.
+- **Export and import** the whole collection as a `.json` file, from the Info page.
 
 ## Getting started
 
