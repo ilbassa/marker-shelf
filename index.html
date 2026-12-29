@@ -123,7 +123,9 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-cont
 #info p+p{margin-top:8px}
 #info ul{margin:0;padding-left:20px;display:grid;gap:6px}
 #info .acts{justify-content:flex-start;margin-top:12px}
-label.btn{display:inline-flex;align-items:center;cursor:pointer}
+label.btn,a.btn{display:inline-flex;align-items:center;cursor:pointer}
+a.btn{color:inherit;text-decoration:none}a.btn.full{color:var(--bg)}
+#coffee{scroll-margin-top:16px}#coffee:focus{outline:none}#coffee h2{display:flex;align-items:center;gap:8px}#coffee h2 svg{width:26px;height:26px;flex:none}
 label.btn:focus-within{outline:3px solid var(--hot);outline-offset:2px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #ioOut{margin-top:8px;font-weight:600}
@@ -146,9 +148,19 @@ label.btn:focus-within{outline:3px solid var(--hot);outline-offset:2px}
     <p data-en="Families and colour values are those of the Winsor &amp; Newton website. The 16 colours the site only labels “New” are placed in the family of the most similar colour.">Famiglie e tinte sono quelle del sito Winsor &amp; Newton. I 16 colori che il sito segna solo come «New» sono messi nella famiglia del colore più simile.</p>
     <p data-en="Lightness and saturation come from the code: in B137, 3 is the saturation and 7 the lightness. For greys, blacks and Storm Cloud, which do not follow this scheme, and for a few very pale colours, lightness comes from the official colour value. There are three levels: light (8 and 9), medium (6 and 7) and dark (up to 5).">Luminosità e saturazione vengono dal codice: in B137 il 3 è la saturazione e il 7 la luminosità. Per grigi, neri e Storm Cloud, che non seguono lo schema, e per pochi colori molto pallidi la luminosità viene dalla tinta ufficiale. I livelli sono tre: chiari (8 e 9), medi (6 e 7) e scuri (fino a 5).</p>
     <p data-en="On-screen colours are only a guide: trust the marker on your own paper.">A schermo le tinte sono indicative: fa fede il pennarello sulla tua carta.</p></div>
+  <div id="coffee" tabindex="-1"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M8 2.500v3M12.500 2.500v3"/></svg><span data-en="Buy me a coffee">Offrimi un caffè</span></h2>
+    <p data-en="If you like, you can support development with a voluntary contribution.">Se ti va, puoi sostenere lo sviluppo con un contributo volontario.</p>
+    <p data-en="The app is free and stays complete for everyone: contributing does not unlock extra features.">L'app è gratuita e resta completa per tutti: il contributo non sblocca funzioni in più.</p>
+    <div class="acts"><a class="btn full" href="https://paypal.me/ilbassa/2" target="_blank" rel="noopener noreferrer">PayPal</a><a class="btn full" href="https://web.satispay.com/download/qrcode/S6Y-SVN--CF2A56A2-0FF0-4CD9-A260-B4A980AF8351?locale=it" target="_blank" rel="noopener noreferrer">Satispay</a></div>
+    <p class="dim" style="margin-top:8px" data-en="Payment takes place on the website of the service you choose, under its own terms.">Il pagamento si svolge sul sito del servizio scelto, secondo le sue condizioni.</p></div>
   <div><h2 data-en="Licence">Licenza</h2>
     <p data-en="The code is free to use under the MIT licence. This is a hobby project, not affiliated with Winsor &amp; Newton. Winsor &amp; Newton and Promarker are trademarks of their respective owners.">Il codice è libero, con licenza MIT. È un progetto amatoriale, non affiliato a Winsor &amp; Newton. Winsor &amp; Newton e Promarker sono marchi dei rispettivi proprietari.</p></div>
 </section>
+<style>
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+#toCoffee{display:inline-flex;align-items:center;gap:8px}#toCoffee svg{width:20px;height:20px}
+</style>
+<footer><p class="dim" data-en="Do you find this app useful? You can support its development.">Ti è utile questa app? Puoi sostenerne lo sviluppo.</p><button class="btn" id="toCoffee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10.500h1.500a2.500 2.500 0 0 1 0 5H17M8 2.500v3M12.500 2.500v3"/></svg><span data-en="Buy me a coffee">Offrimi un caffè</span></button></footer>
 </main>
 <div id="toast" role="status" hidden></div>
 
@@ -376,6 +388,7 @@ function draw(){
 }
 
 /* ---------- comandi ---------- */
+$('toCoffee').onclick=()=>{view='info';touched=true;draw();$('coffee').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('coffee').focus({preventScroll:true})};
 $('lang').onclick=()=>{lang=L('en','it');try{localStorage.setItem(LKEY,lang)}catch{}applyLang();draw()};
 const flip=(s,v)=>s.has(v)?s.delete(v):s.add(v);
 $('tabs').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;touched=true;draw()}};
