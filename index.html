@@ -99,6 +99,10 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-cont
 #sum button{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 #list h2{font-size:18px;font-weight:800;margin:14px 0 8px}
 #list h2 span{font-weight:400;color:var(--dim)}
+#list h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+#list h2 small{display:flex;flex-wrap:wrap;gap:2px 12px;margin-left:6px;font-size:14px}
+#list h2 small span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:12px;height:12px;flex:none}.cd{display:inline-flex;align-items:center;gap:5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:12px 8px;align-items:start}
 .t{text-align:left;display:block;font-size:14px;line-height:1.2}
 .t .s{display:flex;justify-content:space-between;align-items:flex-end;height:72px;border-radius:8px;padding:7px 8px;font-weight:600;margin-bottom:5px;box-shadow:inset 0 0 0 1px light-dark(#0002,#fff3)}
@@ -317,6 +321,8 @@ C.forEach(m=>NAMES[norm(m.n)]=m);
 NAMES['light pink']=BY.R228;NAMES.verdigris=NAMES.verdoso=BY.C426;
 ['i','ii','iii','iv','v','vi','vii'].forEach((r,i)=>['Warm','Cool','Ice'].forEach(w=>NAMES[w.toLowerCase()+' grey '+r]=BY[w[0]+'G'+(i+1)]));
 
+// luminosità: vuoto = chiaro, mezzo = medio, pieno = scuro
+const DOT=['','<path d="M6 1.500a4.500 4.500 0 0 1 0 9z" fill="currentColor"/>','<circle cx="6" cy="6" r="4.500" fill="currentColor"/>'].map(x=>`<svg class="dot" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.750" fill="none" stroke="currentColor" stroke-width="1.500"/>${x}</svg>`);
 const HEART='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.500 3 12.300A5.800 5.800 0 0 1 12 5a5.800 5.800 0 0 1 9 7.300z"/></svg>',HEARTO=HEART.replace('fill="currentColor"','fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"'),EURO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M18.500 6.200A7.500 7.500 0 1 0 18.500 17.800M3.500 10.300h10M3.500 13.900h9"/></svg>';
 $('kw').innerHTML=`<b class="hb">${HEART}</b>`;
 let data={},ready=false,view='all',lastC='all',touched=false,fam=new Set,lig=new Set,sat='',low=false,gap=false,rec=false,cur=null,store=null;
@@ -510,11 +516,14 @@ function draw(){
   const G=g==='f'?Object.keys(FAM).map(f=>[FAM[f],R.filter(m=>famOf(m)===f).sort(byL)])
     :g==='l'?[...LIG.map((t,l)=>[t,R.filter(m=>lb(m)===l).sort((a,b)=>Object.keys(FAM).indexOf(famOf(a))-Object.keys(FAM).indexOf(famOf(b))||byL(a,b))]),['Blender',R.filter(m=>lb(m)<0)]]
     :[...[2,1,0].map(s=>[SAT[s],R.filter(m=>m.sb===s&&m.f!=='X')]),['Blender',R.filter(m=>m.f==='X')]];
-  $('list').innerHTML=G.filter(x=>x[1].length).map(([t,ms])=>`<h2>${t} <span>${ms.length}</span></h2><div class="grid">${ms.map(m=>{
+  const tiles=ms=>`<div class="grid">${ms.map(m=>{
     const o=own(m.c),w=wish(m.c);
-    const bg=hex(m),fg=ink(bg);
-    if(view==='all')return `<div class="t"><span class="s" style="background:${bg};color:${fg}">${m.c}</span>${o?'':`<button class="ic h" style="color:${fg}" data-k="h_${m.c}" data-c="${m.c}" data-a="wish" aria-pressed="${w}" aria-label="${m.n} ${L('in wishlist','on wishlist')}"><span>${w?HEART:HEARTO}</span></button>`}<button class="ic d" style="color:${fg}" data-k="d_${m.c}" data-c="${m.c}" data-a="own" aria-pressed="${o}" aria-label="${m.n} ${L('acquistato','owned')}"><span>${EURO}</span></button>${m.n}${was(m.c)?`<button class="was" data-k="n_${m.c}" data-c="${m.c}" data-a="was" aria-label="${L(`Rimuovi la nota di recente in wishlist da ${m.n}`,`Remove the recently on wishlist note from ${m.n}`)}">${L('Di recente in wishlist','Recently on wishlist')}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`:''}</div>`;
-    return `<button class="t" data-k="t${m.c}" data-c="${m.c}"><span class="s" style="background:${bg};color:${fg}">${m.c}${w?`<b class="hb">${HEART}</b>`:''}</span>${m.n}${o&&data[m.c].low?`<em>${L('Sta finendo','Running low')}</em>`:''}${view==='wish'?`<small class="dim">${gapText(m)}</small>`:''}</button>`}).join('')}</div>`).join('')
+    const bg=hex(m),fg=ink(bg),code=`<span class="cd">${m.c}${g==='l'||lb(m)<0?'':DOT[lb(m)].replace('aria-hidden="true"',`role="img" aria-label="${LIG[lb(m)]}"`)}</span>`;
+    if(view==='all')return `<div class="t"><span class="s" style="background:${bg};color:${fg}">${code}</span>${o?'':`<button class="ic h" style="color:${fg}" data-k="h_${m.c}" data-c="${m.c}" data-a="wish" aria-pressed="${w}" aria-label="${m.n} ${L('in wishlist','on wishlist')}"><span>${w?HEART:HEARTO}</span></button>`}<button class="ic d" style="color:${fg}" data-k="d_${m.c}" data-c="${m.c}" data-a="own" aria-pressed="${o}" aria-label="${m.n} ${L('acquistato','owned')}"><span>${EURO}</span></button>${m.n}${was(m.c)?`<button class="was" data-k="n_${m.c}" data-c="${m.c}" data-a="was" aria-label="${L(`Rimuovi la nota di recente in wishlist da ${m.n}`,`Remove the recently on wishlist note from ${m.n}`)}">${L('Di recente in wishlist','Recently on wishlist')}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>`:''}</div>`;
+    return `<button class="t" data-k="t${m.c}" data-c="${m.c}"><span class="s" style="background:${bg};color:${fg}">${code}${w?`<b class="hb">${HEART}</b>`:''}</span>${m.n}${o&&data[m.c].low?`<em>${L('Sta finendo','Running low')}</em>`:''}${view==='wish'?`<small class="dim">${gapText(m)}</small>`:''}</button>`}).join('')}</div>`;
+  // per famiglia: i livelli stanno sulla riga del titolo, e ogni colore ha il suo cerchietto
+  const levels=ms=>g!=='f'||lb(ms[0])<0?'':`<small>${LIG.map((t,l)=>[t,l,ms.filter(m=>lb(m)===l).length]).filter(x=>x[2]).map(([t,l,k])=>`<span>${DOT[l]}${t} ${k}</span>`).join('')}</small>`;
+  $('list').innerHTML=G.filter(x=>x[1].length).map(([t,ms])=>`<h2>${t} <span>${ms.length}</span>${levels(ms)}</h2>${tiles(ms)}`).join('')
     ||`<p id="empty">${view==='mine'&&!n?L('Non hai ancora segnato nessun colore. Passa al catalogo e tocca quelli che hai.','You have not marked any colours yet. Go to the catalogue and tap the ones you own.'):view==='wish'&&!nw?L('La wishlist è vuota. Tocca un buco nella mappa per scegliere un colore che lo copra.','Your wishlist is empty. Tap a gap on the map to choose a colour that fills it.'):L('Nessun colore con questi filtri.','No colours match these filters.')}</p>`;
   if(fk)document.querySelector(`[data-k="${fk}"]`)?.focus({preventScroll:true});
 }
