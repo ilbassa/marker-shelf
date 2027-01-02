@@ -9,7 +9,7 @@ Webapp per tenere traccia dei pennarelli Winsor & Newton Promarker che hai, sfog
 ## Cosa fa
 
 - **Catalogo** di 189 colori: tocca € se ce l'hai, il cuore se lo vuoi in wishlist.
-- **Mappa** famiglie × luminosità o famiglie × saturazione, a scelta: mostra cosa hai, cosa è in wishlist e quali caselle sono scoperte.
+- **Mappa** luminosità × saturazione, con filtro per famiglia, oppure famiglie × luminosità o famiglie × saturazione: mostra cosa hai, cosa è in wishlist e quali caselle sono scoperte.
 - **Filtri** per famiglia, luminosità, saturazione, nome e codice.
 - **Wishlist**: ti dice se un colore copre un buco o se ne hai già di simili. Tocca un cuore nella mappa per toglierlo: nel catalogo resta la nota «Di recente in wishlist», che puoi eliminare.
 - **Scheda del colore**: nota, «sta finendo», famiglia e luminosità modificabili.
@@ -30,7 +30,7 @@ Per passare a un altro dispositivo: **Info → Esporta file .json**, trasferisci
 ## Da dove arrivano i colori
 
 - Famiglie e tinte sono quelle del sito Winsor & Newton. I 16 colori che il sito segna solo come «New» sono messi nella famiglia del colore più simile.
-- La luminosità viene dall'ultima cifra del codice del pennarello: 7 in `B137`. La saturazione è misurata sulla tinta ufficiale. Per grigi, neri, Storm Cloud e pochi colori molto pallidi la luminosità viene dalla tinta. I livelli sono tre: chiari (8 e 9), medi (6 e 7) e scuri (fino a 5).
+- La luminosità viene dall'ultima cifra del codice del pennarello: 7 in `B137`. La saturazione è misurata sulla tinta ufficiale e ha tre livelli: morbidi, normali e vivi. Per grigi, neri, Storm Cloud e pochi colori molto pallidi la luminosità viene dalla tinta. I livelli di luminosità sono tre: chiari (8 e 9), medi (6 e 7) e scuri (fino a 5).
 - Le tinte a schermo sono indicative: fa fede il pennarello sulla carta.
 
 ## Licenza

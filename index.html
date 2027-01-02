@@ -79,17 +79,29 @@ header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-cont
 .mk{position:absolute;top:3px;right:3px;width:min(12px,80%);line-height:0}.wq .mk{right:auto;left:50%;transform:translateX(-50%)}#map .c>.wq:has(.mk){align-items:end;padding-bottom:3px}
 .mk svg{width:100%;height:auto;aspect-ratio:1}
 #mk .star,#mk .dot{width:13px;height:13px}
+/* luminosità x saturazione: nove caselle grandi con un quadratino per colore.
+   Da chiari e morbidi in alto a sinistra a scuri e vivi in basso a destra. Niente ruoli scritti (fondi, ombre, accenti): li decide chi disegna */
+#map.both{grid-template-columns:72px repeat(3,minmax(0,1fr))}
+#map.both .c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px;min-height:84px;align-content:start}
+#map.both .c>i,#map.both .c>.wq{aspect-ratio:1;border-radius:5px;box-shadow:inset 0 0 0 1px light-dark(#0002,#fff3)}
+#map.both.bare .c{grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+#map.both .hb{width:78%}
+#fams{display:flex;flex-wrap:wrap;gap:6px}
+#fams button{min-height:40px;padding:0 13px;border-radius:20px;background:var(--soft);font-size:14px;font-weight:600}
+#fams [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:430px){#axSeg button{padding:0 7px;font-size:15px}}
 #sat{margin-top:12px}
 #sat p{margin-bottom:6px}
 </style>
 <div id="cols">
 <section id="left" aria-label="Mappa dei colori" data-en-label="Colour map">
-  <div class="seg" id="axSeg" role="group" aria-label="Colonne della mappa" data-en-label="Map columns"><button data-ax="l" data-en="Lightness">Luminosità</button><button data-ax="s" data-en="Saturation">Saturazione</button></div>
+  <div class="seg" id="axSeg" role="group" aria-label="Colonne della mappa" data-en-label="Map columns"><button data-ax="b" data-en="Both">Entrambe</button><button data-ax="l" data-en="Lightness">Luminosità</button><button data-ax="s" data-en="Saturation">Saturazione</button></div>
   <div id="map"></div>
   <p id="gaps"></p>
   <div id="key" class="dim"><span><i></i><span data-en="Owned">Ce l'hai</span></span><span><i id="kw"></i>Wishlist</span><span><i class="kh"></i><span data-en="Gap">Buco</span></span><span id="mk"></span></div>
   <div id="sat"><p class="dim" id="satTip"></p>
-    <div class="seg" id="satSeg" role="group"><button data-s="" data-en="All">Tutti</button><button data-s="0"></button><button data-s="1"></button><button data-s="2"></button></div></div>
+    <div class="seg" id="satSeg" role="group"><button data-s="" data-en="All">Tutti</button><button data-s="0"></button><button data-s="1"></button><button data-s="2"></button></div>
+    <div id="fams" role="group" aria-label="Famiglie" data-en-label="Families"></div></div>
 </section>
 
 <style>
@@ -190,7 +202,7 @@ label.btn:focus-within{outline:3px solid var(--hot);outline-offset:2px}
     <li data-en="<b>Catalogue:</b> on a colour, tap the euro sign if you own it or the heart if you want it. Tap again to undo."><b>Catalogo:</b> sul colore, tocca l'euro se ce l'hai o il cuore se lo vuoi. Tocca di nuovo per togliere.</li>
     <li data-en="<b>Map:</b> solid colours are yours, hearts are on your wishlist, dashed cells are gaps. Where there is nothing, the catalogue has no colours."><b>Mappa:</b> il colore pieno è tuo, il cuore è in wishlist, la casella tratteggiata è un buco. Dove non c'è nulla, il catalogo non ha colori.</li>
     <li data-en="<b>Filters:</b> tap a family, a lightness level or a cell. The filter below the map also affects which cells count as gaps."><b>Filtri:</b> tocca una famiglia, un livello o una casella. Il filtro sotto la mappa vale anche per il calcolo dei buchi.</li>
-    <li data-en="<b>Two maps:</b> choose whether the columns show lightness or saturation. In the first, a star marks vivid colours; in the second, a full dot marks dark ones."><b>Due mappe:</b> scegli se le colonne indicano la luminosità o la saturazione. Nella prima la stellina segna i colori vivi, nella seconda il pallino pieno segna gli scuri.</li>
+    <li data-en="<b>Three maps:</b> families by lightness, families by saturation, or both together. In the first, a star marks vivid colours; in the second, a full dot marks dark ones. The third goes from light and soft at the top left to dark and vivid at the bottom right: choose a family to see its gaps."><b>Tre mappe:</b> famiglie per luminosità, famiglie per saturazione, oppure luminosità e saturazione insieme. Nella prima la stellina segna i colori vivi, nella seconda il pallino pieno segna gli scuri. La terza va dai chiari e morbidi, in alto a sinistra, agli scuri e vivi, in basso a destra: scegli una famiglia per vedere i suoi buchi.</li>
     <li data-en="<b>Pairs:</b> put two of your colours side by side and save the ones that work well together, with a note."><b>Coppie:</b> affianca due dei tuoi colori e salva quelli che stanno bene insieme, con una nota.</li>
     <li data-en="<b>Before you buy:</b> tap the hearts on the map to trim your wishlist. The catalogue keeps a “Recently on wishlist” note, which you can remove with the ✕."><b>Prima dell'acquisto:</b> tocca i cuori nella mappa per sfoltire la wishlist. Nel catalogo resta la nota «Di recente in wishlist», che togli con la ✕.</li>
     <li data-en="<b>Colour card:</b> in “Mine” or “Wishlist”, tap a colour to add a note, mark it as running low, or change its family and lightness."><b>Scheda:</b> in «I miei» o in «Wishlist» tocca un colore per aggiungere una nota, segnare che sta finendo o cambiare famiglia e luminosità.</li></ul></div>
@@ -282,7 +294,7 @@ function applyLang(){
   document.documentElement.lang=lang;document.title=L('I miei Promarker','My Promarkers');
   FAM=L({Y:'Gialli',O:'Arancioni',R:'Rossi',P:'Rosa',V:'Viola',B:'Blu',G:'Verdi',M:'Marroni',W:'Bianchi',I:'Grigi',K:'Neri',X:'Blender'},
     {Y:'Yellows',O:'Oranges',R:'Reds',P:'Pinks',V:'Purples',B:'Blues',G:'Greens',M:'Browns',W:'Whites',I:'Greys',K:'Blacks',X:'Blender'});
-  LIG=L(['Chiari','Medi','Scuri'],['Light','Medium','Dark']);SAT=L(['Spenti','Normali','Vivi'],['Muted','Normal','Vivid']);
+  LIG=L(['Chiari','Medi','Scuri'],['Light','Medium','Dark']);SAT=L(['Morbidi','Normali','Vivi'],['Soft','Normal','Vivid']);
   document.querySelectorAll('[data-en]').forEach(e=>{e.dataset.it??=e.innerHTML;e.innerHTML=L(e.dataset.it,e.dataset.en)});
   for(const [k,a] of [['Label','aria-label'],['Ph','placeholder']])document.querySelectorAll(`[data-en-${k.toLowerCase()}]`).forEach(e=>{e.dataset['it'+k]??=e.getAttribute(a);e.setAttribute(a,L(e.dataset['it'+k],e.dataset['en'+k]))});
   $('lang').textContent=L('English','Italiano');$('lang').lang=L('en','it');
@@ -336,7 +348,9 @@ const DOT=['','<path d="M6 1.500a4.500 4.500 0 0 1 0 9z" fill="currentColor"/>',
 const STAR='<svg class="star" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0c.5 3.600 2.400 5.500 6 6-3.600.5-5.500 2.400-6 6-.5-3.600-2.400-5.500-6-6 3.600-.5 5.500-2.400 6-6z"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.500 3 12.300A5.800 5.800 0 0 1 12 5a5.800 5.800 0 0 1 9 7.300z"/></svg>',HEARTO=HEART.replace('fill="currentColor"','fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"'),EURO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M18.500 6.200A7.500 7.500 0 1 0 18.500 17.800M3.500 10.300h10M3.500 13.900h9"/></svg>';
 $('kw').innerHTML=`<b class="hb">${HEART}</b>`;
-const AKEY='promarker-axis';let ax='l';try{if(localStorage.getItem(AKEY)==='s')ax='s'}catch{}
+const AKEY='promarker-axis';// both = terza mappa: colonne luminosità (ax 'l'), righe saturazione (sat), famiglie come filtro
+// è la vista predefinita: le altre solo se scelte in precedenza
+let ax='l',both=true;try{const v=localStorage.getItem(AKEY);if(v==='s')ax='s';both=v!=='l'&&v!=='s'}catch{}
 let data={},ready=false,view='all',lastC='all',touched=false,fam=new Set,lig=new Set,sat='',low=false,gap=false,rec=false,cur=null,store=null;
 const own=c=>!!data[c]?.own, wish=c=>!!data[c]?.wish&&!own(c), famOf=m=>FAM[data[m.c]?.fam]?data[m.c].fam:m.f;
 // il livello scelto a mano vince sul catalogo; h è la tinta misurata sul proprio foglio, mostrata nella scheda
@@ -467,9 +481,10 @@ const col=m=>m.f==='X'?-1:ax==='l'?lb(m):m.sb, oth=m=>m.f==='X'?-1:ax==='l'?m.sb
 // un solo segno per vista: stellina sui vivi se le colonne sono la luminosità, pallino pieno sugli scuri se sono la saturazione
 const MARK=()=>ax==='l'?STAR:DOT[2];
 const inSat=m=>sat===''||oth(m)===+sat;
-const cellOf=m=>C.filter(x=>famOf(x)===famOf(m)&&col(x)===col(m)&&inSat(x));
-const isGap=m=>inSat(m)&&m.f!=='X'&&!cellOf(m).some(x=>own(x.c));
-const place=m=>m.l==null?FAM[famOf(m)]:L(`${FAM[famOf(m)]} ${AX()[col(m)].toLowerCase()}`,`${AX()[col(m)]} ${FAM[famOf(m)]}`.toLowerCase());
+const inFam=m=>!fam.size||fam.has(famOf(m));
+const cellOf=m=>C.filter(x=>col(x)===col(m)&&inSat(x)&&(both?oth(x)===oth(m)&&inFam(x):famOf(x)===famOf(m)));
+const isGap=m=>inSat(m)&&(!both||inFam(m))&&m.f!=='X'&&!cellOf(m).some(x=>own(x.c));
+const place=m=>m.l==null?FAM[famOf(m)]:both?L(`${LIG[lb(m)]} e ${SAT[m.sb]}`,`${LIG[lb(m)]} and ${SAT[m.sb]}`).toLowerCase()+(fam.size===1?L(' dei ',' in ')+FAM[[...fam][0]].toLowerCase():''):L(`${FAM[famOf(m)]} ${AX()[col(m)].toLowerCase()}`,`${AX()[col(m)]} ${FAM[famOf(m)]}`.toLowerCase());
 function gapText(m){
   const k=cellOf(m),o=k.filter(x=>own(x.c)&&x!==m).length,w=k.filter(x=>wish(x.c)).length;
   if(m.f==='X')return '';
@@ -498,8 +513,10 @@ function draw(){
   $('ioWhere').textContent=local===null?'':whereText();
   document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
   document.querySelectorAll('#satSeg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.s===sat);const k=b.dataset.s;if(k!=='')b.innerHTML=(k==='2'?MARK():'')+OT()[k]});
-  document.querySelectorAll('#axSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ax===ax));
-  $('satTip').textContent=ax==='l'?L('Saturazione: quanto il colore è acceso, non quanto è chiaro','Saturation: how vivid the colour is, not how light'):L('Luminosità: quanto il colore è chiaro, non quanto è acceso','Lightness: how light the colour is, not how vivid');
+  document.querySelectorAll('#axSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ax===(both?'b':ax)));
+  $('satSeg').hidden=$('mk').hidden=both;$('fams').hidden=!both;
+  if(both)$('fams').innerHTML=`<button data-k="f_" data-f="" aria-pressed="${!fam.size}">${L('Tutte','All')}</button>`+Object.keys(FAM).filter(f=>f!=='X').map(f=>`<button data-k="f_${f}" data-f="${f}" aria-pressed="${fam.has(f)}">${FAM[f]}</button>`).join('');
+  $('satTip').textContent=both?L('Famiglie: scegline una per vedere i suoi buchi','Families: choose one to see its gaps'):ax==='l'?L('Saturazione: quanto il colore è acceso, non quanto è chiaro','Saturation: how vivid the colour is, not how light'):L('Luminosità: quanto il colore è chiaro, non quanto è acceso','Lightness: how light the colour is, not how vivid');
   $('satSeg').setAttribute('aria-label',ax==='l'?L('Saturazione','Saturation'):L('Luminosità','Lightness'));
   $('mk').innerHTML=MARK()+(ax==='l'?L('Vivo','Vivid'):L('Scuro','Dark'));
   const inC=view!=='info'&&view!=='pairs';if(inC)lastC=view;
@@ -513,17 +530,28 @@ function draw(){
   const P=pool();
   const bare=!n&&!nw;let holes=0,filled=0;
   const mark=m=>oth(m)===2?`<span class="mk" style="color:${ink(hex(m))}">${MARK()}</span>`:'';
+  const sw=ms=>(bare?ms:ms.filter(m=>own(m.c)||wish(m.c))).map(m=>!bare&&wish(m.c)?`<button class="wq" data-w="${m.c}" data-k="w${m.c}" style="background:${hex(m)}" title="${m.n}" aria-label="${L(`Togli ${m.n} dalla wishlist`,`Remove ${m.n} from wishlist`)}"><b class="hb">${HEART}</b>${both?'':mark(m)}</button>`:`<i style="background:${hex(m)}">${bare||both?'':mark(m)}</i>`).join('');
+  const counts=(o,w,hole)=>L(`${o.length} in possesso, ${w.length} in wishlist`,`${o.length} owned, ${w.length} on wishlist`)+(hole?w.length?L(', buco coperto dalla wishlist',', gap filled by wishlist'):L(', buco',', gap'):'');
+  const FK=Object.keys(FAM);
+  const cellB=(k,l)=>{
+    const ms=C.filter(m=>m.f!=='X'&&lb(m)===l&&m.sb===k&&inFam(m)).sort((a,b)=>FK.indexOf(famOf(a))-FK.indexOf(famOf(b))||byL(a,b));
+    if(!ms.length)return '<span class="none"></span>';
+    const o=ms.filter(m=>own(m.c)),w=ms.filter(m=>wish(m.c)),hole=!o.length;
+    if(hole){holes++;if(w.length)filled++}
+    const dim=(sat!==''&&+sat!==k)||(lig.size&&!lig.has(l));
+    return `<div class="c${dim?' off':''}${bare||o.length||w.length?'':' hole'}"><button class="go" data-k="b${k}${l}" data-r="${k}" data-l="${l}" aria-label="${LIG[l]}, ${SAT[k]}: ${counts(o,w,hole)}"></button>${sw(ms)}</div>`};
   const cell=(f,l)=>{
     const ms=C.filter(m=>famOf(m)===f&&(l<0||col(m)===l)&&(l<0||inSat(m))).sort(byL),span=l<0?'style="grid-column:span 3"':'';
     if(!ms.length)return `<span class="none" ${span}></span>`;
     const o=ms.filter(m=>own(m.c)),w=ms.filter(m=>wish(m.c)),hole=!o.length&&l>=0;
     if(hole){holes++;if(w.length)filled++}
     const dim=(fam.size&&!fam.has(f))||(lig.size&&l>=0&&!lig.has(l))||(lig.size&&l<0);
-    return `<div class="c${dim?' off':''}${bare||o.length||w.length?'':' hole'}" ${span}><button class="go" data-k="c${f}${l}" data-f="${f}" data-l="${l}" aria-label="${FAM[f]}${l<0?'':', '+AX()[l]}: ${L(`${o.length} in possesso, ${w.length} in wishlist`,`${o.length} owned, ${w.length} on wishlist`)}${hole?w.length?L(', buco coperto dalla wishlist',', gap filled by wishlist'):L(', buco',', gap'):''}"></button>${(bare?ms:ms.filter(m=>own(m.c)||wish(m.c))).map(m=>!bare&&wish(m.c)?`<button class="wq" data-w="${m.c}" data-k="w${m.c}" style="background:${hex(m)}" title="${m.n}" aria-label="${L(`Togli ${m.n} dalla wishlist`,`Remove ${m.n} from wishlist`)}"><b class="hb">${HEART}</b>${mark(m)}</button>`:`<i style="background:${hex(m)}">${bare?'':mark(m)}</i>`).join('')}</div>`};
+    return `<div class="c${dim?' off':''}${bare||o.length||w.length?'':' hole'}" ${span}><button class="go" data-k="c${f}${l}" data-f="${f}" data-l="${l}" aria-label="${FAM[f]}${l<0?'':', '+AX()[l]}: ${counts(o,w,hole)}"></button>${sw(ms)}</div>`};
   $('map').innerHTML='<span></span>'+AX().map((t,l)=>`<button class="h${lig.has(l)?' on':''}" data-k="h${l}" data-l="${l}" aria-pressed="${lig.has(l)}">${t}</button>`).join('')
-    +Object.keys(FAM).map(f=>`<button class="r${fam.has(f)?' on':''}" data-k="r${f}" data-f="${f}" aria-pressed="${fam.has(f)}">${FAM[f]}</button>`+(f==='X'?cell(f,-1):[0,1,2].map(l=>cell(f,l)).join(''))).join('');
-  const inS=sat===''?'':L(/^s[^aeiou]/i.test(OT()[sat])?' tra gli ':' tra i ',' among ')+OT()[sat].toLowerCase()+L('',' colours');
-  $('gaps').textContent=bare?'':holes?L(`${holes} ${holes===1?'buco':'buchi'}${inS}. `,`${holes} ${holes===1?'gap':'gaps'}${inS}. `)+(nw?filled?L(`La wishlist ne copre ${filled}, ne restano ${holes-filled}.`,`Your wishlist fills ${filled}, leaving ${holes-filled}.`):L('La wishlist non ne copre nessuno.','Your wishlist fills none of them.'):L('La wishlist è vuota.','Your wishlist is empty.')):L(`Nessun buco${inS}.`,`No gaps${inS}.`);
+    +(both?[0,1,2].map(k=>`<button class="r${sat===String(k)?' on':''}" data-k="s${k}" data-r="${k}" aria-pressed="${sat===String(k)}">${SAT[k]}</button>`+[0,1,2].map(l=>cellB(k,l)).join('')).join(''):FK.filter(f=>f!=='X').map(f=>`<button class="r${fam.has(f)?' on':''}" data-k="r${f}" data-f="${f}" aria-pressed="${fam.has(f)}">${FAM[f]}</button>`+[0,1,2].map(l=>cell(f,l)).join('')).join(''));
+  $('map').className=(both?'both':'')+(bare?' bare':'');
+  const inS=both||sat===''?'':L(/^s[^aeiou]/i.test(OT()[sat])?' tra gli ':' tra i ',' among ')+OT()[sat].toLowerCase()+L('',' colours');
+  $('gaps').textContent=bare?'':(both&&fam.size?[...fam].map(f=>FAM[f]).join(', ')+': ':'')+(holes?L(`${holes} ${holes===1?'buco':'buchi'}${inS}. `,`${holes} ${holes===1?'gap':'gaps'}${inS}. `)+(nw?filled?L(`La wishlist ne copre ${filled}, ne restano ${holes-filled}.`,`Your wishlist fills ${filled}, leaving ${holes-filled}.`):L('La wishlist non ne copre nessuno.','Your wishlist fills none of them.'):L('La wishlist è vuota.','Your wishlist is empty.')):L(`Nessun buco${inS}.`,`No gaps${inS}.`));
   const R=P.filter(hit),g=$('group').value;
   const bits=[[...fam].map(f=>FAM[f]).join(', '),[...lig].sort().map(l=>AX()[l].toLowerCase()).join(', '),sat===''?'':OT()[sat].toLowerCase()].filter(Boolean).join(' · ');
   const nr=C.filter(m=>was(m.c)).length;if(!nr&&rec){rec=false;return draw()}
@@ -536,7 +564,7 @@ function draw(){
     +(view==='mine'&&n||view==='wish'&&nw?'<button data-k="copy" id="copy">'+L('Copia elenco','Copy list')+'</button>':'');
   const G=g==='f'?Object.keys(FAM).map(f=>[FAM[f],R.filter(m=>famOf(m)===f).sort(byL)])
     :g==='l'?[...LIG.map((t,l)=>[t,R.filter(m=>lb(m)===l).sort((a,b)=>Object.keys(FAM).indexOf(famOf(a))-Object.keys(FAM).indexOf(famOf(b))||byL(a,b))]),['Blender',R.filter(m=>lb(m)<0)]]
-    :[...[2,1,0].map(s=>[SAT[s],R.filter(m=>m.sb===s&&m.f!=='X')]),['Blender',R.filter(m=>m.f==='X')]];
+    :[...[0,1,2].map(s=>[SAT[s],R.filter(m=>m.sb===s&&m.f!=='X')]),['Blender',R.filter(m=>m.f==='X')]];
   const tiles=ms=>`<div class="grid">${ms.map(m=>{
     const o=own(m.c),w=wish(m.c);
     const bg=hex(m),fg=ink(bg),code=`<span class="cd">${m.c}${g==='l'||lb(m)<0?'':DOT[lb(m)].replace('aria-hidden="true"',`role="img" aria-label="${LIG[lb(m)]}"`)}${g!=='s'&&m.sb===2&&m.f!=='X'?STAR.replace('aria-hidden="true"',`role="img" aria-label="${SAT[2]}"`):''}</span>`;
@@ -559,13 +587,25 @@ $('goInfo').onclick=()=>{view='info';touched=true;draw();scrollTo(0,0)};
 $('tabs').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;touched=true;draw()}};
 // cambiando vista il filtro attivo si sposta sull'altro asse: colonna <-> pulsante
 $('axSeg').onclick=e=>{
-  const v=e.target.closest('button')?.dataset.ax;if(!v||v===ax)return;
-  const c=lig.size===1?String([...lig][0]):'';lig=new Set(sat===''?[]:[+sat]);sat=c;ax=v;
-  try{localStorage.setItem(AKEY,ax)}catch{}draw()};
+  const v=e.target.closest('button')?.dataset.ax,n=v==='b'?'l':v;if(!v)return;
+  if(n!==ax){const c=lig.size===1?String([...lig][0]):'';lig=new Set(sat===''?[]:[+sat]);sat=c;ax=n}
+  both=v==='b';try{localStorage.setItem(AKEY,v)}catch{}draw()};
+$('fams').onclick=e=>{const f=e.target.closest('button')?.dataset.f;if(f===undefined)return;f?flip(fam,f):fam.clear();draw()};
 $('satSeg').onclick=e=>{const v=e.target.closest('button')?.dataset.s;if(v!==undefined){sat=v;draw()}};
 $('map').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;const{f,l,w:wc}=b.dataset;
+  const b=e.target.closest('button');if(!b)return;const{f,l,w:wc,r:k}=b.dataset;
   if(wc)return unwish(wc);
+  if(k!==undefined&&!l){sat=sat===k?'':k;return draw()}
+  if(k!==undefined){
+    const same=sat===k&&lig.size===1&&lig.has(+l);sat='';lig.clear();
+    if(!same){
+      sat=k;lig.add(+l);
+      const q=C.filter(m=>lb(m)===+l&&m.sb===+k&&m.f!=='X'&&inFam(m)),o=q.some(m=>own(m.c)),w=q.some(m=>wish(m.c));
+      if(view==='mine'&&!o)view=w?'wish':'all';else if(view==='wish'&&!w)view='all';
+    }
+    draw();if(!same&&innerWidth<900)$('right').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+    return;
+  }
   if(b.classList.contains('go')){
     const same=fam.size===1&&fam.has(f)&&(l<0?!lig.size:lig.size===1&&lig.has(+l));
     fam.clear();lig.clear();
@@ -607,7 +647,7 @@ function openDet(c){
   cur=c;const m=BY[c],d=data[c]||{};
   $('dS').style.cssText=`background:${hex(m)};color:${ink(hex(m))}`;$('dS').innerHTML=`<span>${c}</span>`+(mio(m)?`<small style="background:${mio(m)};color:${ink(mio(m))}">${L('Sul tuo foglio','On your paper')}</small>`:'');
   $('dT').textContent=m.n;
-  $('dI').textContent=m.l==null?L('Sfumatore incolore','Colourless blender'):L(`Luminosità ${m.l} su 9, colore ${['spento','normale','vivo'][m.sb]}`,`Lightness ${m.l} of 9, ${SAT[m.sb].toLowerCase()} colour`);
+  $('dI').textContent=m.l==null?L('Sfumatore incolore','Colourless blender'):L(`Luminosità ${m.l} su 9, colore ${['morbido','normale','vivo'][m.sb]}`,`Lightness ${m.l} of 9, ${SAT[m.sb].toLowerCase()} colour`);
   $('dLow').checked=!!d.low;$('dFam').value=famOf(m);$('dNote').value=d.note||'';$('dLevL').hidden=m.l==null;$('dLev').value=lb(m);
   const w=wish(c);$('dLowL').hidden=w;$('dBuy').hidden=!w;$('dDel').textContent=w?L('Togli dalla wishlist','Remove from wishlist'):L('Togli dai miei','Remove from mine');
   $('dGap').textContent=w?gapText(m):'';$('dGap').hidden=!$('dGap').textContent;
@@ -707,9 +747,9 @@ $('iMer').onclick=()=>doImport(false);$('iRep').onclick=()=>doImport(true);
 
 /* stato conservato tra una versione e l'altra della pagina */
 const hot=self.claude?.hot;
-hot?.snapshot?.(()=>({view,touched,fam:[...fam],lig:[...lig],bands:3,ax,sat,low,gap,rec,q:$('q').value,g:$('group').value,p:$('pasteText').value,duo,pedit,pn:$('pNote').value,po:$('paste').open}));
+hot?.snapshot?.(()=>({view,touched,fam:[...fam],lig:[...lig],bands:3,ax,both,sat,low,gap,rec,q:$('q').value,g:$('group').value,p:$('pasteText').value,duo,pedit,pn:$('pNote').value,po:$('paste').open}));
 const start=d=>{
-  if(d&&d.fam){view=d.view;touched=d.touched;fam=new Set(d.fam);lig=new Set(d.bands===3?d.lig:[]);sat=d.sat;if(d.ax==='l'||d.ax==='s')ax=d.ax;else if(ax==='s'){lig.clear();sat=''}low=d.low;gap=!!d.gap;rec=!!d.rec;$('q').value=d.q;$('group').value=d.g;$('pasteText').value=d.p;if(Array.isArray(d.duo)){duo=d.duo.map(c=>Object.hasOwn(BY,c)?c:null);pedit=d.pedit;$('pNote').value=d.pn||''}if(d.po)$('paste').showModal()}
+  if(d&&d.fam){view=d.view;touched=d.touched;fam=new Set(d.fam);lig=new Set(d.bands===3?d.lig:[]);sat=d.sat;if(typeof d.both==='boolean')both=d.both;if(d.ax==='l'||d.ax==='s')ax=d.ax;else if(ax==='s'){lig.clear();sat=''}low=d.low;gap=!!d.gap;rec=!!d.rec;$('q').value=d.q;$('group').value=d.g;$('pasteText').value=d.p;if(Array.isArray(d.duo)){duo=d.duo.map(c=>Object.hasOwn(BY,c)?c:null);pedit=d.pedit;$('pNote').value=d.pn||''}if(d.po)$('paste').showModal()}
   draw();boot();
 };
 hot?.ready?hot.ready(start):start(hot?.data);
